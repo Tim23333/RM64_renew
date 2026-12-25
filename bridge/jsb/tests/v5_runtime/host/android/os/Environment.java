@@ -1,0 +1,1 @@
+package android.os; import java.io.File; public class Environment { public static File external; public static boolean allowed,forbidRoot; public static File getExternalStorageDirectory(){if(forbidRoot)throw new AssertionError("unexpected shared-root access");return external;} public static boolean isExternalStorageManager(){return allowed;} }

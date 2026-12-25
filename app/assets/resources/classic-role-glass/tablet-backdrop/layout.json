@@ -1,0 +1,39 @@
+{
+  "nodes": {
+    "Stage": {
+      "Room": {
+        "rect": [
+          0,
+          0,
+          3008,
+          1880
+        ],
+        "image": "background-beams",
+        "color": "#100b23"
+      },
+      "TopChrome": {
+        "rect": [
+          0,
+          0,
+          3008,
+          225
+        ],
+        "image": "top-chrome"
+      }
+    }
+  },
+  "frames": {
+    "background-beams": [
+      0,
+      0,
+      3008,
+      1880
+    ],
+    "top-chrome": [
+      0,
+      1882,
+      3008,
+      225
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "baseCommit": "RM64 0.518, PK-enabled HTTP baseline",
+  "normalization": "UTF-8 LF; only bounded read and integrity check delegate calls normalized in image wire block",
+  "sha256": {
+    "apiAndDescriptorPrefix": "c9c6524ecf8c8444a41926dcac7e73f2fb27dba455b1d2122e0fbea6c83270c0",
+    "errorAndRemainingApiSuffix": "1c9751d9d0c2a106ef60aaa39c0c0d77db8978a8742f5e646dfd05e5d91ea925",
+    "wireLeaseAndConnection": "2a30a10349533ebf21148a77ca82dcd6f115d71e83092d557dc53a9376508d17"
+  }
+}

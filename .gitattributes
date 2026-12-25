@@ -1,0 +1,7 @@
+*.md text eol=lf
+
+# Preserve the byte-exact Cocos and native release inputs across Windows checkouts.
+/app/** -text
+/bridge/jsb/** -text
+/core/classic/** -text
+/core/papa/** -text

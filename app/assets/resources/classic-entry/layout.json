@@ -1,0 +1,1089 @@
+{
+  "nodes": {
+    "ItemPageNew": {
+      "btnStart": {
+        "rect": [
+          716,
+          555,
+          206,
+          80
+        ],
+        "image": "ItemPageNew/btnStart/image",
+        "pressed": "ItemPageNew/btnStart/pressed",
+        "text": "开始游戏",
+        "font": 34
+      },
+      "lstItem": {
+        "rect": [
+          106,
+          137,
+          556,
+          508
+        ],
+        "text": "",
+        "font": 12
+      },
+      "btnClose": {
+        "rect": [
+          939,
+          75,
+          64,
+          57
+        ],
+        "image": "ItemPageNew/btnClose/image",
+        "pressed": "ItemPageNew/btnClose/pressed",
+        "text": "",
+        "font": 12
+      },
+      "lblTitle": {
+        "rect": [
+          125,
+          70,
+          134,
+          53
+        ],
+        "text": "道具购买",
+        "font": 30
+      },
+      "picTitleBG": {
+        "rect": [
+          98,
+          71,
+          907,
+          53
+        ],
+        "image": "ItemPageNew/picTitleBG/image"
+      },
+      "picBG": {
+        "rect": [
+          96,
+          71,
+          906,
+          586
+        ],
+        "image": "ItemPageNew/picBG/image"
+      },
+      "Picture1": {
+        "rect": [
+          687,
+          190,
+          250,
+          370
+        ]
+      },
+      "Picture2": {
+        "rect": [
+          704,
+          616,
+          33,
+          33
+        ],
+        "image": "ItemPage:67"
+      },
+      "Label1": {
+        "rect": [
+          731,
+          620,
+          221,
+          27
+        ],
+        "image": "ItemPage:64",
+        "font": 16,
+        "text": "结算时，30%Great变Perfect"
+      },
+      "pnlDiamond": {
+        "rect": [
+          526,
+          74,
+          189,
+          51
+        ]
+      },
+      "picDiamond": {
+        "rect": [
+          537,
+          84,
+          40,
+          36
+        ],
+        "image": "NewCommon_4:78"
+      },
+      "m_pLblDiamond": {
+        "rect": [
+          572,
+          74,
+          120,
+          51
+        ],
+        "font": 24,
+        "text": "2500000"
+      },
+      "Picture4": {
+        "rect": [
+          526,
+          74,
+          28,
+          51
+        ],
+        "image": "ItemPage:0"
+      },
+      "Picture5": {
+        "rect": [
+          554,
+          74,
+          130,
+          51
+        ],
+        "image": "ItemPage:1"
+      },
+      "Picture6": {
+        "rect": [
+          684,
+          74,
+          29,
+          51
+        ],
+        "image": "ItemPage:2"
+      },
+      "pnlCoin": {
+        "rect": [
+          723,
+          74,
+          189,
+          51
+        ]
+      },
+      "picCoin": {
+        "rect": [
+          734,
+          84,
+          31,
+          31
+        ],
+        "image": "NewCommon_4:26"
+      },
+      "lblCoin": {
+        "rect": [
+          769,
+          74,
+          120,
+          51
+        ],
+        "font": 24,
+        "text": "2500000"
+      },
+      "picCoinBGL": {
+        "rect": [
+          723,
+          74,
+          28,
+          51
+        ],
+        "image": "ItemPage:0"
+      },
+      "picCoinBGC": {
+        "rect": [
+          751,
+          74,
+          130,
+          51
+        ],
+        "image": "ItemPage:1"
+      },
+      "picCoinBGR": {
+        "rect": [
+          881,
+          74,
+          29,
+          51
+        ],
+        "image": "ItemPage:2"
+      },
+      "picMask": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_3:5"
+      }
+    },
+    "Loading": {
+      "Label2": {
+        "rect": [
+          76,
+          566,
+          296,
+          43
+        ],
+        "text": "亲，再接再厉哟！",
+        "font": 20
+      },
+      "Picture7": {
+        "rect": [
+          127,
+          460,
+          833,
+          183
+        ],
+        "image": "Loading/Picture7/image"
+      },
+      "Picture6": {
+        "rect": [
+          488,
+          0,
+          472,
+          39
+        ],
+        "image": "Loading/Picture6/image"
+      },
+      "Label3": {
+        "rect": [
+          91,
+          11,
+          142,
+          45
+        ],
+        "text": "返回上层",
+        "font": 30
+      },
+      "Picture5": {
+        "rect": [
+          213,
+          0,
+          277,
+          100
+        ],
+        "image": "Loading/Picture5/image"
+      },
+      "Button1": {
+        "rect": [
+          12,
+          0,
+          79,
+          71
+        ],
+        "image": "Loading/Button1/image",
+        "pressed": "Loading/Button1/pressed",
+        "text": "",
+        "font": 12
+      },
+      "Picture1": {
+        "rect": [
+          -17,
+          460,
+          144,
+          183
+        ],
+        "image": "Loading/Picture1/image"
+      },
+      "Picture4": {
+        "rect": [
+          0,
+          0,
+          214,
+          102
+        ],
+        "image": "Loading/Picture4/image"
+      },
+      "Picture8": {
+        "rect": [
+          117,
+          478,
+          843,
+          53
+        ],
+        "image": "Loading/Picture8/image"
+      },
+      "Label1": {
+        "rect": [
+          853,
+          487,
+          79,
+          38
+        ],
+        "text": "",
+        "font": 24
+      }
+    },
+    "RoleMainUI": {
+      "FixedWindow1": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "PanelMain": {
+        "rect": [
+          45,
+          110,
+          870,
+          510
+        ],
+        "image": "NewCommon_2:71/870x510/27,28,28,29"
+      },
+      "ListBoxAdvRole": {
+        "rect": [
+          65,
+          155,
+          840,
+          450
+        ],
+        "font": 12
+      },
+      "LabelTitle": {
+        "rect": [
+          390,
+          116,
+          180,
+          33
+        ],
+        "font": 26,
+        "text": "角色选择"
+      },
+      "Picture5": {
+        "rect": [
+          365,
+          118,
+          38,
+          40
+        ],
+        "image": "RoleMainUI:0"
+      },
+      "Picture4": {
+        "rect": [
+          403,
+          118,
+          154,
+          40
+        ],
+        "image": "RoleMainUI:1"
+      },
+      "Picture3": {
+        "rect": [
+          557,
+          118,
+          37,
+          40
+        ],
+        "image": "RoleMainUI:2"
+      }
+    },
+    "RoleSelectListItem": {
+      "RoleSelectListItem": {
+        "rect": [
+          0,
+          0,
+          210,
+          450
+        ]
+      },
+      "PictureSelect": {
+        "rect": [
+          145,
+          0,
+          64,
+          67
+        ],
+        "image": "RoleMainUI:8"
+      },
+      "LabelLevel": {
+        "rect": [
+          14,
+          50,
+          170,
+          35
+        ],
+        "font": 18,
+        "text": "Lv99"
+      },
+      "PictureLine": {
+        "rect": [
+          10,
+          320,
+          192,
+          1
+        ],
+        "image": "RoleMainUI:6"
+      },
+      "LabelName": {
+        "rect": [
+          5,
+          20,
+          200,
+          35
+        ],
+        "font": 22,
+        "text": "可爱小师妹"
+      },
+      "PictureRole": {
+        "rect": [
+          25,
+          90,
+          150,
+          222
+        ]
+      },
+      "PicNameBG": {
+        "rect": [
+          37,
+          20,
+          135,
+          35
+        ],
+        "image": "RoleMainUI:7/135x35/17,17,19,18"
+      },
+      "PictureBG1": {
+        "rect": [
+          5,
+          15,
+          201,
+          420
+        ],
+        "image": "RoleMainUI:3/201x420/100,40,101,41"
+      },
+      "PictureBG0": {
+        "rect": [
+          5,
+          15,
+          201,
+          420
+        ],
+        "image": "RoleMainUI:10/201x420/100,40,101,41"
+      }
+    },
+    "RoleInfoUI": {
+      "FixedWindow1": {
+        "rect": [
+          8,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "LabelName": {
+        "rect": [
+          133,
+          120,
+          150,
+          35
+        ],
+        "font": 22,
+        "text": "音乐小天使"
+      },
+      "LabelLevel": {
+        "rect": [
+          73,
+          120,
+          90,
+          35
+        ],
+        "font": 24,
+        "text": "Lv1"
+      },
+      "PictureNameBG": {
+        "rect": [
+          58,
+          120,
+          227,
+          35
+        ],
+        "image": "RoleInfoUI:0"
+      },
+      "PictureRole": {
+        "rect": [
+          48,
+          190,
+          250,
+          370
+        ]
+      },
+      "PanelUpgrade": {
+        "rect": [
+          703,
+          120,
+          248,
+          460
+        ],
+        "image": "NewCommon_2:71/248x460/27,28,28,29"
+      },
+      "LabelTitle": {
+        "rect": [
+          748,
+          125,
+          160,
+          33
+        ],
+        "font": 26,
+        "text": "角色选择"
+      },
+      "Picture5": {
+        "rect": [
+          723,
+          127,
+          38,
+          40
+        ],
+        "image": "RoleInfoUI:7"
+      },
+      "Picture4": {
+        "rect": [
+          761,
+          127,
+          125,
+          40
+        ],
+        "image": "RoleInfoUI:8"
+      },
+      "Picture3": {
+        "rect": [
+          886,
+          127,
+          37,
+          40
+        ],
+        "image": "RoleInfoUI:9"
+      },
+      "PanelSpecial": {
+        "rect": [
+          308,
+          120,
+          382,
+          315
+        ]
+      },
+      "PanelBase": {
+        "rect": [
+          318,
+          435,
+          365,
+          145
+        ],
+        "image": "NewCommon_2:67/365x145/25,20,26,69"
+      }
+    },
+    "Lstitemforitem": {
+      "Lstitemforitem": {
+        "rect": [
+          0,
+          0,
+          555,
+          118
+        ]
+      },
+      "picItem": {
+        "rect": [
+          10,
+          3,
+          98,
+          98
+        ],
+        "image": "ItemPage:6"
+      },
+      "btnItemNum": {
+        "rect": [
+          11,
+          5,
+          46,
+          46
+        ],
+        "image": "ItemPage:65/46x46/22,22,24,24",
+        "font": 28,
+        "text": "0"
+      },
+      "btnBuy": {
+        "rect": [
+          393,
+          18,
+          152,
+          70
+        ],
+        "image": "NewCommon_4:32/152x70/35,30,36,50",
+        "pressed": "NewCommon_4:47/152x70/35,30,36,50",
+        "font": 30,
+        "text": "购买"
+      },
+      "lblDesc": {
+        "rect": [
+          123,
+          54,
+          250,
+          47
+        ],
+        "font": 20
+      },
+      "picDiamond": {
+        "rect": [
+          125,
+          13,
+          40,
+          36
+        ],
+        "image": "NewCommon_4:78"
+      },
+      "picCoin": {
+        "rect": [
+          130,
+          12,
+          31,
+          31
+        ],
+        "image": "NewCommon_4:26"
+      },
+      "lblCoin": {
+        "rect": [
+          174,
+          10,
+          120,
+          40
+        ],
+        "font": 30
+      },
+      "picCoinBGR": {
+        "rect": [
+          124,
+          9,
+          137,
+          40
+        ],
+        "image": "ItemPage:70/137x40/18,19,20,21"
+      },
+      "picBackgroundCB": {
+        "rect": [
+          0,
+          0,
+          554,
+          108
+        ],
+        "image": "ItemPage:68/554x108/15,53,16,54"
+      }
+    }
+  },
+  "frames": {
+    "ItemPageNew/picBG/image": [
+      1,
+      1,
+      906,
+      586
+    ],
+    "background": [
+      909,
+      1,
+      480,
+      320
+    ],
+    "Loading/Picture1/image": [
+      1391,
+      1,
+      144,
+      183
+    ],
+    "Loading/Picture7/image": [
+      1537,
+      1,
+      1,
+      183
+    ],
+    "Loading/Picture4/image": [
+      1540,
+      1,
+      1,
+      102
+    ],
+    "Loading/Picture5/image": [
+      1543,
+      1,
+      277,
+      100
+    ],
+    "ItemPageNew/btnStart/image": [
+      1822,
+      1,
+      206,
+      80
+    ],
+    "ItemPageNew/btnStart/pressed": [
+      1,
+      589,
+      206,
+      80
+    ],
+    "Loading/Button1/image": [
+      209,
+      589,
+      79,
+      71
+    ],
+    "Loading/Button1/pressed": [
+      290,
+      589,
+      79,
+      71
+    ],
+    "ItemPageNew/btnClose/image": [
+      371,
+      589,
+      64,
+      57
+    ],
+    "ItemPageNew/btnClose/pressed": [
+      437,
+      589,
+      64,
+      57
+    ],
+    "ItemPageNew/picTitleBG/image": [
+      503,
+      589,
+      907,
+      53
+    ],
+    "Loading/Picture6/image": [
+      1412,
+      589,
+      1,
+      39
+    ],
+    "Loading/Picture8/image": [
+      1,
+      671,
+      818,
+      1
+    ],
+    "RolePortrait:1002": [
+      1,
+      674,
+      250,
+      370
+    ],
+    "RolePortrait:1017": [
+      253,
+      674,
+      250,
+      370
+    ],
+    "NewCommon_2:71/870x510/27,28,28,29": [
+      1,
+      1046,
+      870,
+      510
+    ],
+    "NewCommon_2:71/248x460/27,28,28,29": [
+      872,
+      1046,
+      248,
+      460
+    ],
+    "RoleMainUI:10/201x420/100,40,101,41": [
+      1121,
+      1046,
+      201,
+      420
+    ],
+    "RoleMainUI:3/201x420/100,40,101,41": [
+      1323,
+      1046,
+      201,
+      420
+    ],
+    "RolePortrait:1001": [
+      1525,
+      1046,
+      250,
+      370
+    ],
+    "RolePortrait:1003": [
+      1776,
+      1046,
+      250,
+      370
+    ],
+    "RolePortrait:1004": [
+      1,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1005": [
+      252,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1006": [
+      503,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1007": [
+      754,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1008": [
+      1005,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1009": [
+      1256,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1010": [
+      1507,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1011": [
+      1758,
+      1557,
+      250,
+      370
+    ],
+    "RolePortrait:1012": [
+      1,
+      1928,
+      250,
+      370
+    ],
+    "RolePortrait:1013": [
+      252,
+      1928,
+      233,
+      370
+    ],
+    "RolePortrait:1014": [
+      486,
+      1928,
+      250,
+      370
+    ],
+    "RolePortrait:1015": [
+      737,
+      1928,
+      250,
+      370
+    ],
+    "RolePortrait:1016": [
+      988,
+      1928,
+      250,
+      370
+    ],
+    "NewCommon_2:2": [
+      1239,
+      1928,
+      480,
+      320
+    ],
+    "NewCommon_2:67/365x145/25,20,26,69": [
+      1,
+      2299,
+      365,
+      145
+    ],
+    "ItemPage:68/554x108/15,53,16,54": [
+      367,
+      2299,
+      554,
+      108
+    ],
+    "ItemIcon:1": [
+      922,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:122": [
+      1021,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:123": [
+      1120,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:2": [
+      1219,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:6": [
+      1318,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:7": [
+      1417,
+      2299,
+      98,
+      98
+    ],
+    "ItemIcon:8": [
+      1516,
+      2299,
+      98,
+      98
+    ],
+    "ItemPage:6": [
+      1615,
+      2299,
+      98,
+      98
+    ],
+    "NewCommon_4:32/152x70/35,30,36,50": [
+      1714,
+      2299,
+      152,
+      70
+    ],
+    "NewCommon_4:47/152x70/35,30,36,50": [
+      1867,
+      2299,
+      152,
+      70
+    ],
+    "RoleMainUI:8": [
+      1,
+      2445,
+      64,
+      67
+    ],
+    "ItemPage:0": [
+      66,
+      2445,
+      28,
+      51
+    ],
+    "ItemPage:1": [
+      95,
+      2445,
+      1,
+      51
+    ],
+    "ItemPage:2": [
+      97,
+      2445,
+      29,
+      51
+    ],
+    "ItemPage:65/46x46/22,22,24,24": [
+      127,
+      2445,
+      46,
+      46
+    ],
+    "ItemPage:70/137x40/18,19,20,21": [
+      174,
+      2445,
+      137,
+      40
+    ],
+    "RoleInfoUI:7": [
+      312,
+      2445,
+      38,
+      40
+    ],
+    "RoleInfoUI:8": [
+      351,
+      2445,
+      1,
+      40
+    ],
+    "RoleInfoUI:9": [
+      353,
+      2445,
+      37,
+      40
+    ],
+    "RoleMainUI:0": [
+      391,
+      2445,
+      38,
+      40
+    ],
+    "RoleMainUI:1": [
+      430,
+      2445,
+      1,
+      40
+    ],
+    "RoleMainUI:2": [
+      432,
+      2445,
+      37,
+      40
+    ],
+    "NewCommon_4:78": [
+      470,
+      2445,
+      40,
+      36
+    ],
+    "RoleInfoUI:0": [
+      511,
+      2445,
+      227,
+      35
+    ],
+    "RoleMainUI:7/135x35/17,17,19,18": [
+      739,
+      2445,
+      135,
+      35
+    ],
+    "ItemPage:67": [
+      875,
+      2445,
+      33,
+      33
+    ],
+    "NewCommon_4:26": [
+      909,
+      2445,
+      31,
+      31
+    ],
+    "ItemPage:64": [
+      941,
+      2445,
+      196,
+      24
+    ],
+    "NewCommon_3:5": [
+      1138,
+      2445,
+      2,
+      2
+    ],
+    "RoleMainUI:6": [
+      1141,
+      2445,
+      192,
+      1
+    ],
+    "RoleMainUI:9": [
+      1,
+      2514,
+      199,
+      89
+    ]
+  }
+}

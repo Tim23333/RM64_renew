@@ -1,0 +1,3598 @@
+{
+  "frames": {
+    "NewCommon_3:87": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "4295421f4eb64a69e2d906102aeab802aad78b257f6853c222e72bc659609fe6",
+      "rect": [
+        619,
+        2,
+        115,
+        260
+      ]
+    },
+    "NewCommon_3:79": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "564847a431c6ccc296fd6da9eda343e5efcdedc700224896daf87088aae07a83",
+      "rect": [
+        865,
+        2,
+        124,
+        258
+      ]
+    },
+    "NewCommon_3:77": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "92d72ad56a4ee7db1b022e2de9b50ec7aac3e254bd640fb67dc3f312215abd58",
+      "rect": [
+        738,
+        2,
+        123,
+        258
+      ]
+    },
+    "NewCommon_3:83": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "970baea19c50929ce8dc540faa6f76c52f56102d36aa0577471b4f15c6a5a671",
+      "rect": [
+        1308,
+        2,
+        241,
+        241
+      ]
+    },
+    "NewCommon_3:81": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "1f5f296f793a9e66010f23a6c5de152a93e2878cd706d934e230e6bd39512e29",
+      "rect": [
+        833,
+        311,
+        122,
+        127
+      ]
+    },
+    "PvpState:21": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "948ed415bc314223de9216c9fafc2281f55d917d910611fa67c0961d99916fa1",
+      "rect": [
+        1085,
+        311,
+        73,
+        95
+      ]
+    },
+    "NewCommon_4:18": {
+      "offset": [
+        -156,
+        -156
+      ],
+      "rgbaSha256": "747fde381d32f7910bf492bdb2198876e1b67fc4222a797cd4d1840573213701",
+      "rect": [
+        2,
+        2,
+        305,
+        305
+      ]
+    },
+    "NewCommon_4:19": {
+      "offset": [
+        -80,
+        -85
+      ],
+      "rgbaSha256": "b5918490b7b1961cfc6cb1a0be54b744c0f17d4ca5cd868f18c6cf5c549a5fd9",
+      "rect": [
+        665,
+        311,
+        164,
+        155
+      ]
+    },
+    "NewCommon_4:71": {
+      "offset": [
+        -179,
+        -128
+      ],
+      "rgbaSha256": "7c86f411da771e9c93cc47e2b6d5c82acb643bfcc977f46ecd50254780f79256",
+      "rect": [
+        314,
+        311,
+        347,
+        181
+      ]
+    },
+    "NewCommon_4:70": {
+      "offset": [
+        -159,
+        -120
+      ],
+      "rgbaSha256": "35d343711b0141c2b28085ca0a6ace8c283656c6141b93a7187712ada55377c3",
+      "rect": [
+        1553,
+        2,
+        282,
+        234
+      ]
+    },
+    "NewCommon_4:69": {
+      "offset": [
+        -170,
+        -147
+      ],
+      "rgbaSha256": "a6e7004f226d9397f5499abb5116d10834720ca40ad85fc967df5df9782b12a8",
+      "rect": [
+        993,
+        2,
+        311,
+        250
+      ]
+    },
+    "NewCommon_1:35": {
+      "offset": [
+        -150,
+        -151
+      ],
+      "rgbaSha256": "ac884f53f71d42488b36cd1b910d92ebe9dfd5b95ab49652a294281fc31412cb",
+      "rect": [
+        311,
+        2,
+        304,
+        260
+      ]
+    },
+    "NewCommon_1:36": {
+      "offset": [
+        -171,
+        -112
+      ],
+      "rgbaSha256": "ae176942bfcd6f8712f49663c189621e379dd6517a8c53383c20582de7a3b43f",
+      "rect": [
+        2,
+        311,
+        308,
+        203
+      ]
+    },
+    "NewCommon_3:49": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "3689f9030ef12c3f92afa5a0206bb5fab3018563972f4e3b9df4a41553c5e732",
+      "rect": [
+        1162,
+        311,
+        47,
+        50
+      ]
+    },
+    "NewCommon_3:50": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "71e94721c37d919a2a12a38c7e6091c0d8dcd24150ddeed35b5ce50ba8b06ebe",
+      "rect": [
+        1319,
+        311,
+        49,
+        46
+      ]
+    },
+    "NewCommon_3:51": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "dc7d75ea03d3625cc9450515eecae673ba18b50743e516bcba974ee31fe395d1",
+      "rect": [
+        1213,
+        311,
+        49,
+        49
+      ]
+    },
+    "NewCommon_3:52": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "ab3c6afad44697fb7f1af16401d35d5558d397c0351f377688275ae453226e78",
+      "rect": [
+        1266,
+        311,
+        49,
+        49
+      ]
+    },
+    "NewCommon_3:73": {
+      "offset": [
+        0,
+        0
+      ],
+      "rgbaSha256": "05f3373ab0507ef641263df62a51ead2d736b050d331863f049c48d68da48c6c",
+      "rect": [
+        959,
+        311,
+        122,
+        125
+      ]
+    }
+  },
+  "clips": {
+    "Key": {
+      "name": "Key",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "line01",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                30.5,
+                67.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                7.5,
+                7.5
+              ],
+              "trans": [
+                -1553.0,
+                -1159.0
+              ],
+              "alpha": 0.8,
+              "frame": "NewCommon_3:87"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                30.5,
+                67.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                15.0,
+                15.0
+              ],
+              "trans": [
+                669.0,
+                945.0
+              ],
+              "alpha": 0.8,
+              "frame": "NewCommon_3:87"
+            }
+          ]
+        },
+        {
+          "name": "line02",
+          "keys": [
+            {
+              "tick": 10,
+              "smooth": true,
+              "pivot": [
+                29.5,
+                67.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                6.5,
+                6.5
+              ],
+              "trans": [
+                1225.0,
+                537.0
+              ],
+              "alpha": 0.8,
+              "frame": "NewCommon_3:79"
+            },
+            {
+              "tick": 31,
+              "smooth": true,
+              "pivot": [
+                29.5,
+                67.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                6.5,
+                6.5
+              ],
+              "trans": [
+                -710.0,
+                -1261.0
+              ],
+              "alpha": 0.8,
+              "frame": "NewCommon_3:79"
+            }
+          ]
+        },
+        {
+          "name": "line03",
+          "keys": [
+            {
+              "tick": 13,
+              "smooth": true,
+              "pivot": [
+                29.0,
+                67.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                7.5,
+                7.5
+              ],
+              "trans": [
+                -1412.0,
+                -1238.0
+              ],
+              "alpha": 0.9,
+              "frame": "NewCommon_3:77"
+            },
+            {
+              "tick": 48,
+              "smooth": true,
+              "pivot": [
+                61.5,
+                129.0
+              ],
+              "angle": -47.0,
+              "scale": [
+                15.0,
+                15.0
+              ],
+              "trans": [
+                809.0,
+                916.0
+              ],
+              "alpha": 0.9,
+              "frame": "NewCommon_3:77"
+            }
+          ]
+        },
+        {
+          "name": "star01",
+          "keys": [
+            {
+              "tick": 6,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                43.0,
+                309.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 46.0,
+              "scale": [
+                1.8,
+                1.8
+              ],
+              "trans": [
+                -53.0,
+                208.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 14,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 49.0,
+              "scale": [
+                1.8,
+                1.8
+              ],
+              "trans": [
+                -53.0,
+                208.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 25,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 62.0,
+              "scale": [
+                1.8,
+                1.8
+              ],
+              "trans": [
+                -53.0,
+                208.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:83"
+            }
+          ]
+        },
+        {
+          "name": "star02",
+          "keys": [
+            {
+              "tick": 14,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.1,
+                0.1
+              ],
+              "trans": [
+                742.0,
+                87.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 20,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": -46.0,
+              "scale": [
+                1.3,
+                1.3
+              ],
+              "trans": [
+                597.0,
+                -55.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": -49.0,
+              "scale": [
+                1.3,
+                1.3
+              ],
+              "trans": [
+                597.0,
+                -55.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 33,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": -62.0,
+              "scale": [
+                1.3,
+                1.3
+              ],
+              "trans": [
+                597.0,
+                -55.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:83"
+            }
+          ]
+        },
+        {
+          "name": "grow01",
+          "keys": [
+            {
+              "tick": 31,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -453.0,
+                -268.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -453.0,
+                -268.0
+              ],
+              "alpha": 0.6,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 36,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -453.0,
+                -268.0
+              ],
+              "alpha": 0.5,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 39,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -453.0,
+                -268.0
+              ],
+              "alpha": 0.3,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 45,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -453.0,
+                -268.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            }
+          ]
+        },
+        {
+          "name": "grow02",
+          "keys": [
+            {
+              "tick": 41,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                415.0,
+                -548.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 44,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                415.0,
+                -548.0
+              ],
+              "alpha": 0.6,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 55,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                415.0,
+                -548.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            }
+          ]
+        },
+        {
+          "name": "star03",
+          "keys": [
+            {
+              "tick": 20,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.4,
+                0.4
+              ],
+              "trans": [
+                572.0,
+                521.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 46.0,
+              "scale": [
+                1.7,
+                1.7
+              ],
+              "trans": [
+                419.0,
+                368.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 37,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 49.0,
+              "scale": [
+                1.7,
+                1.7
+              ],
+              "trans": [
+                419.0,
+                368.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:83"
+            },
+            {
+              "tick": 54,
+              "smooth": true,
+              "pivot": [
+                120.5,
+                120.5
+              ],
+              "angle": 62.0,
+              "scale": [
+                1.7,
+                1.7
+              ],
+              "trans": [
+                418.0,
+                368.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:83"
+            }
+          ]
+        },
+        {
+          "name": "grow03",
+          "keys": [
+            {
+              "tick": 51,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -416.0,
+                62.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 54,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -416.0,
+                62.0
+              ],
+              "alpha": 0.6,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 63,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -416.0,
+                62.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            },
+            {
+              "tick": 71,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                63.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                9.0,
+                9.0
+              ],
+              "trans": [
+                -416.0,
+                62.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_3:81"
+            }
+          ]
+        }
+      ],
+      "endTick": 72
+    },
+    "eff_pvp_search": {
+      "name": "eff_pvp_search",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": null,
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                0.0,
+                0.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 3,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                3.0,
+                -7.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 6,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                10.0,
+                -10.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 9,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                16.0,
+                -7.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                20.0,
+                0.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                17.0,
+                7.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                10.0,
+                10.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 21,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                3.0,
+                7.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            },
+            {
+              "tick": 23,
+              "smooth": true,
+              "pivot": [
+                36.5,
+                47.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                0.0,
+                0.0
+              ],
+              "alpha": 1.0,
+              "frame": "PvpState:21"
+            }
+          ]
+        }
+      ],
+      "endTick": 24
+    },
+    "eff_pvp_win_01": {
+      "name": "eff_pvp_win_01",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "sun",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                -1.0,
+                -2.0
+              ],
+              "angle": 51.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.6,
+              "frame": "NewCommon_4:18"
+            },
+            {
+              "tick": 9,
+              "smooth": true,
+              "pivot": [
+                -1.0,
+                -2.0
+              ],
+              "angle": 59.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_4:18"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                -1.0,
+                -2.0
+              ],
+              "angle": 68.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.7,
+              "frame": "NewCommon_4:18"
+            },
+            {
+              "tick": 27,
+              "smooth": true,
+              "pivot": [
+                -1.0,
+                -2.0
+              ],
+              "angle": 78.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_4:18"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                -1.0,
+                -2.0
+              ],
+              "angle": 86.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.5,
+              "frame": "NewCommon_4:18"
+            }
+          ]
+        },
+        {
+          "name": "colour",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.35,
+              "frame": "NewCommon_4:19"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.8,
+                1.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.35,
+              "frame": "NewCommon_4:19"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.5,
+                1.5
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.35,
+              "frame": "NewCommon_4:19"
+            }
+          ]
+        },
+        {
+          "name": "point01",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                -5.5,
+                -37.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.8,
+                0.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.5,
+              "frame": "NewCommon_4:71"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                -5.5,
+                -37.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.82,
+                0.82
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.9,
+              "frame": "NewCommon_4:71"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                -5.5,
+                -37.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.8,
+                0.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.5,
+              "frame": "NewCommon_4:71"
+            }
+          ]
+        },
+        {
+          "name": "point02",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                -18.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.7,
+                0.7
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.9,
+              "frame": "NewCommon_4:70"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                -18.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.67,
+                0.67
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_4:70"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                -18.0,
+                -3.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.7,
+                0.7
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.9,
+              "frame": "NewCommon_4:70"
+            }
+          ]
+        },
+        {
+          "name": "pink",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                -14.5,
+                -22.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.8,
+                0.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.4,
+              "frame": "NewCommon_4:69"
+            },
+            {
+              "tick": 8,
+              "smooth": true,
+              "pivot": [
+                -14.5,
+                -22.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.815,
+                0.815
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_4:69"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                -14.5,
+                -22.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.8,
+                0.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.4,
+              "frame": "NewCommon_4:69"
+            },
+            {
+              "tick": 25,
+              "smooth": true,
+              "pivot": [
+                -14.5,
+                -22.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.815,
+                0.815
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_4:69"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                -14.5,
+                -22.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.8,
+                0.8
+              ],
+              "trans": [
+                344.0,
+                302.0
+              ],
+              "alpha": 0.4,
+              "frame": "NewCommon_4:69"
+            }
+          ]
+        }
+      ],
+      "endTick": 36
+    },
+    "eff_pvp_win_01_add": {
+      "name": "eff_pvp_win_01_add",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "star_01",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -21.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.33,
+                0.33
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:35"
+            },
+            {
+              "tick": 4,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -21.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.65,
+                0.65
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:35"
+            },
+            {
+              "tick": 8,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -21.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.752,
+                0.752
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:35"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -21.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.84,
+                0.84
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_1:35"
+            },
+            {
+              "tick": 56,
+              "smooth": true,
+              "pivot": [
+                2.0,
+                -21.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.84,
+                0.84
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_1:35"
+            }
+          ]
+        },
+        {
+          "name": "star_01",
+          "keys": [
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                -17.0,
+                -10.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.33,
+                0.33
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:36"
+            },
+            {
+              "tick": 9,
+              "smooth": true,
+              "pivot": [
+                -17.0,
+                -10.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.656,
+                0.656
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:36"
+            },
+            {
+              "tick": 13,
+              "smooth": true,
+              "pivot": [
+                -17.0,
+                -10.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.752,
+                0.752
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_1:36"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                -17.0,
+                -10.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                0.84,
+                0.84
+              ],
+              "trans": [
+                344.0,
+                312.0
+              ],
+              "alpha": 0.0,
+              "frame": "NewCommon_1:36"
+            }
+          ]
+        }
+      ],
+      "endTick": 57
+    },
+    "comparison_01": {
+      "name": "comparison_01",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "light001",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                187.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                187.0,
+                108.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                187.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 26,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                187.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            }
+          ]
+        },
+        {
+          "name": "light001_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                282.0,
+                110.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                282.0,
+                110.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                282.0,
+                110.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 26,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                282.0,
+                110.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            }
+          ]
+        },
+        {
+          "name": "light002",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                164.0,
+                102.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                164.0,
+                102.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                164.0,
+                102.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                164.0,
+                102.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                164.0,
+                102.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            }
+          ]
+        },
+        {
+          "name": "light002_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                326.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 8,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                326.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                326.0,
+                101.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 31,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                326.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                326.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            }
+          ]
+        },
+        {
+          "name": "light003",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                92.0,
+                126.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                92.0,
+                126.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                92.0,
+                126.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                92.0,
+                126.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light003_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                249.0,
+                104.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                249.0,
+                104.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                249.0,
+                104.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                249.0,
+                104.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light003_3",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                381.0,
+                114.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                381.0,
+                114.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                381.0,
+                114.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                381.0,
+                114.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light004",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                116.0,
+                121.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                116.0,
+                121.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                116.0,
+                121.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                116.0,
+                121.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        },
+        {
+          "name": "light004_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                206.0,
+                113.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                206.0,
+                113.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                206.0,
+                113.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                206.0,
+                113.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        },
+        {
+          "name": "light004_3",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                417.0,
+                115.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                417.0,
+                115.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                417.0,
+                115.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                417.0,
+                115.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        }
+      ],
+      "endTick": 36
+    },
+    "comparison_02": {
+      "name": "comparison_02",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "light001",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                616.0,
+                105.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                616.0,
+                105.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                616.0,
+                105.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 26,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                616.0,
+                105.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            }
+          ]
+        },
+        {
+          "name": "light001_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                711.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                711.0,
+                108.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 17,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                711.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            },
+            {
+              "tick": 26,
+              "smooth": true,
+              "pivot": [
+                23.5,
+                25.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                711.0,
+                108.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:49"
+            }
+          ]
+        },
+        {
+          "name": "light002",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                594.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 5,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                594.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                594.0,
+                101.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                594.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                594.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            }
+          ]
+        },
+        {
+          "name": "light002_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                756.0,
+                99.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 8,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                756.0,
+                99.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                756.0,
+                99.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 31,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                756.0,
+                99.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                23.0
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                756.0,
+                99.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:50"
+            }
+          ]
+        },
+        {
+          "name": "light003",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                521.0,
+                123.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 7,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                521.0,
+                123.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 10,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                521.0,
+                123.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                521.0,
+                123.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light003_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                678.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 12,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                678.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                678.0,
+                101.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                678.0,
+                101.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light003_3",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                810.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 7,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                810.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 10,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                810.0,
+                112.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:51"
+            },
+            {
+              "tick": 28,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                810.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:51"
+            }
+          ]
+        },
+        {
+          "name": "light004",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                545.0,
+                118.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                545.0,
+                118.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                545.0,
+                118.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                545.0,
+                118.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        },
+        {
+          "name": "light004_2",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                634.0,
+                109.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                634.0,
+                109.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                634.0,
+                109.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                634.0,
+                109.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        },
+        {
+          "name": "light004_3",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                846.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                846.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 22,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                846.0,
+                112.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:52"
+            },
+            {
+              "tick": 35,
+              "smooth": true,
+              "pivot": [
+                24.5,
+                24.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                1.0
+              ],
+              "trans": [
+                846.0,
+                112.0
+              ],
+              "alpha": 0.1,
+              "frame": "NewCommon_3:52"
+            }
+          ]
+        }
+      ],
+      "endTick": 36
+    },
+    "top_light": {
+      "name": "top_light",
+      "loop": true,
+      "loopStartTick": 0,
+      "layers": [
+        {
+          "name": "light01",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                301.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                301.0,
+                64.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 38,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                301.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            }
+          ]
+        },
+        {
+          "name": "light02",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                459.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                459.0,
+                64.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 38,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                459.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            }
+          ]
+        },
+        {
+          "name": "light03",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                654.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 15,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                654.0,
+                64.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 38,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                654.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            }
+          ]
+        },
+        {
+          "name": "light04",
+          "keys": [
+            {
+              "tick": 0,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                813.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 18,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                813.0,
+                64.0
+              ],
+              "alpha": 1.0,
+              "frame": "NewCommon_3:73"
+            },
+            {
+              "tick": 38,
+              "smooth": true,
+              "pivot": [
+                61.0,
+                62.5
+              ],
+              "angle": 0.0,
+              "scale": [
+                1.0,
+                0.48
+              ],
+              "trans": [
+                813.0,
+                64.0
+              ],
+              "alpha": 0.2,
+              "frame": "NewCommon_3:73"
+            }
+          ]
+        }
+      ],
+      "endTick": 39
+    }
+  }
+}

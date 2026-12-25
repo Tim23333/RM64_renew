@@ -1,0 +1,218 @@
+{
+  "frames": {
+    "role-base-frame": [
+      4,
+      4,
+      300,
+      360
+    ],
+    "role-window-frame": [
+      310,
+      4,
+      312,
+      330
+    ],
+    "role-card-normal": [
+      628,
+      4,
+      603,
+      291
+    ],
+    "role-card-pressed": [
+      1237,
+      4,
+      603,
+      291
+    ],
+    "role-card-selected": [
+      4,
+      370,
+      603,
+      291
+    ],
+    "role-skill-highlighted": [
+      613,
+      370,
+      1146,
+      273
+    ],
+    "role-skill-locked": [
+      4,
+      667,
+      1146,
+      273
+    ],
+    "role-skill-pressed": [
+      4,
+      946,
+      1146,
+      273
+    ],
+    "role-skill-ready": [
+      4,
+      1225,
+      1146,
+      273
+    ],
+    "role-max-level": [
+      1156,
+      1225,
+      597,
+      267
+    ],
+    "role-note-chip": [
+      4,
+      1504,
+      828,
+      132
+    ],
+    "role-skill-arrow": [
+      838,
+      1504,
+      99,
+      57
+    ],
+    "role-property-track": [
+      943,
+      1504,
+      684,
+      54
+    ],
+    "role-property-fill": [
+      4,
+      1642,
+      660,
+      30
+    ],
+    "role-upgrade-divider": [
+      670,
+      1642,
+      657,
+      3
+    ]
+  },
+  "nodes": {
+    "Slice": {
+      "role-window-frame": {
+        "rect": [
+          81,
+          84,
+          84,
+          87
+        ]
+      },
+      "role-base-frame": {
+        "rect": [
+          75,
+          60,
+          78,
+          207
+        ]
+      },
+      "role-property-track": {
+        "rect": [
+          36,
+          0,
+          36,
+          0
+        ]
+      },
+      "role-property-fill": {
+        "rect": [
+          24,
+          0,
+          24,
+          0
+        ]
+      },
+      "role-skill-arrow": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "role-upgrade-divider": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "role-max-level": {
+        "rect": [
+          63,
+          57,
+          63,
+          57
+        ]
+      },
+      "role-note-chip": {
+        "rect": [
+          72,
+          0,
+          72,
+          0
+        ]
+      },
+      "role-card-normal": {
+        "rect": [
+          117,
+          120,
+          117,
+          123
+        ]
+      },
+      "role-card-selected": {
+        "rect": [
+          117,
+          120,
+          117,
+          123
+        ]
+      },
+      "role-card-pressed": {
+        "rect": [
+          117,
+          120,
+          117,
+          123
+        ]
+      },
+      "role-skill-ready": {
+        "rect": [
+          78,
+          72,
+          78,
+          72
+        ]
+      },
+      "role-skill-locked": {
+        "rect": [
+          78,
+          72,
+          78,
+          72
+        ]
+      },
+      "role-skill-pressed": {
+        "rect": [
+          78,
+          72,
+          78,
+          72
+        ]
+      },
+      "role-skill-highlighted": {
+        "rect": [
+          78,
+          72,
+          78,
+          72
+        ]
+      }
+    }
+  }
+}

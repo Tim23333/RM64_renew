@@ -1,0 +1,30 @@
+# Explicit file manifest. Paths are relative to this manifest, not the host.
+set(RM64_CLASSIC_SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/../src/classic_session.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/classic_session_abi.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/chart/imd_reader.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/rules/judgement.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/rules/result.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/rules/role.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/rules/scoring.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/rules/super_time.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/session/play_session.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../src/session/timeline_session.cpp"
+)
+set(RM64_CLASSIC_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic_session.hpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic_session_abi.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/chart_data.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/imd_reader.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/judgement.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/play_session.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/result.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/role.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/scoring.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/super_time.h"
+    "${CMAKE_CURRENT_LIST_DIR}/../include/rm64/classic/timeline_session.h"
+)
+set(RM64_CLASSIC_HOST_TEST_SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/host_smoke.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/abi_c_smoke.c"
+)

@@ -1,0 +1,1668 @@
+{
+  "nodes": {
+    "SelectMode": {
+      "FixedWindow1": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "PictureMode5": {
+        "rect": [
+          485,
+          444,
+          407,
+          140
+        ],
+        "image": "SelectLine:25"
+      },
+      "PictureMode4": {
+        "rect": [
+          535,
+          284,
+          407,
+          140
+        ],
+        "image": "SelectLine:24"
+      },
+      "PictureMode3": {
+        "rect": [
+          485,
+          124,
+          407,
+          140
+        ],
+        "image": "SelectLine:23"
+      },
+      "PictureMode2": {
+        "rect": [
+          60,
+          444,
+          407,
+          140
+        ],
+        "image": "SelectLine:4"
+      },
+      "PictureMode1": {
+        "rect": [
+          10,
+          284,
+          407,
+          140
+        ],
+        "image": "SelectLine:3"
+      },
+      "PictureMode0": {
+        "rect": [
+          60,
+          124,
+          407,
+          140
+        ],
+        "image": "SelectLine:2"
+      },
+      "Picture2": {
+        "rect": [
+          0,
+          594,
+          960,
+          47
+        ],
+        "image": "SelectLine:6"
+      },
+      "Picture12": {
+        "rect": [
+          488,
+          0,
+          472,
+          39
+        ],
+        "image": "NewCommon_4:2"
+      },
+      "Picture11": {
+        "rect": [
+          213,
+          0,
+          277,
+          100
+        ],
+        "image": "NewCommon_2:49"
+      },
+      "btnBack": {
+        "rect": [
+          11,
+          4,
+          76,
+          88
+        ],
+        "image": "NewCommon_2:55"
+      },
+      "TipText": {
+        "rect": [
+          408,
+          46,
+          142,
+          45
+        ],
+        "text": "TipTxt",
+        "font": 30
+      },
+      "Picture5": {
+        "rect": [
+          0,
+          0,
+          214,
+          102
+        ],
+        "image": "NewCommon_2:3"
+      }
+    },
+    "PaPaGaming": {
+      "PicStar4": {
+        "rect": [
+          695,
+          20,
+          44,
+          44
+        ],
+        "image": "PaPaGaming:46"
+      },
+      "PicStar3": {
+        "rect": [
+          656,
+          20,
+          44,
+          44
+        ],
+        "image": "PaPaGaming:46"
+      },
+      "PicStar2": {
+        "rect": [
+          617,
+          20,
+          44,
+          44
+        ],
+        "image": "PaPaGaming:46"
+      },
+      "PicStar1": {
+        "rect": [
+          578,
+          20,
+          44,
+          44
+        ],
+        "image": "PaPaGaming:46"
+      },
+      "PicStar0": {
+        "rect": [
+          540,
+          20,
+          44,
+          44
+        ],
+        "image": "PaPaGaming:46"
+      },
+      "PicLife22": {
+        "rect": [
+          305,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:78"
+      },
+      "PicLife21": {
+        "rect": [
+          292,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:77"
+      },
+      "PicLife20": {
+        "rect": [
+          279,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:76"
+      },
+      "PicLife19": {
+        "rect": [
+          266,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:75"
+      },
+      "PicLife18": {
+        "rect": [
+          253,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:74"
+      },
+      "PicLife17": {
+        "rect": [
+          240,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:73"
+      },
+      "PicLife16": {
+        "rect": [
+          227,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:72"
+      },
+      "PicLife15": {
+        "rect": [
+          214,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:71"
+      },
+      "PicLife14": {
+        "rect": [
+          201,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:70"
+      },
+      "PicLife13": {
+        "rect": [
+          188,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:69"
+      },
+      "PicLife12": {
+        "rect": [
+          175,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:68"
+      },
+      "PicLife11": {
+        "rect": [
+          162,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:67"
+      },
+      "PicLife10": {
+        "rect": [
+          149,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:66"
+      },
+      "PicLife9": {
+        "rect": [
+          136,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:65"
+      },
+      "PicLife8": {
+        "rect": [
+          123,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:64"
+      },
+      "PicLife7": {
+        "rect": [
+          110,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:63"
+      },
+      "PicLife6": {
+        "rect": [
+          97,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:62"
+      },
+      "PicLife5": {
+        "rect": [
+          84,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:61"
+      },
+      "PicLife4": {
+        "rect": [
+          71,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:60"
+      },
+      "PicLife3": {
+        "rect": [
+          58,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:59"
+      },
+      "PicLife2": {
+        "rect": [
+          45,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:58"
+      },
+      "PicLife1": {
+        "rect": [
+          32,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:57"
+      },
+      "PicLife0": {
+        "rect": [
+          19,
+          20,
+          11,
+          34
+        ],
+        "image": "PaPaGaming:56"
+      },
+      "BtnPause": {
+        "rect": [
+          878,
+          11,
+          82,
+          70
+        ],
+        "image": "PaPaGaming:48"
+      },
+      "TopBG": {
+        "rect": [
+          0,
+          0,
+          960,
+          93
+        ],
+        "image": "PaPaGaming:79"
+      }
+    },
+    "PaPaGamePause": {
+      "Picture12": {
+        "rect": [
+          560,
+          284,
+          28,
+          34
+        ],
+        "image": "NewCommon_4:22"
+      },
+      "Picture1": {
+        "rect": [
+          329,
+          488,
+          314,
+          43
+        ],
+        "image": "NewCommon_2:7"
+      },
+      "Picture2": {
+        "rect": [
+          329,
+          79,
+          314,
+          43
+        ],
+        "image": "NewCommon_2:6"
+      },
+      "Label3": {
+        "rect": [
+          433,
+          389,
+          129,
+          43
+        ],
+        "text": "重新选曲",
+        "font": 30
+      },
+      "Label2": {
+        "rect": [
+          427,
+          277,
+          139,
+          46
+        ],
+        "text": "重新开始",
+        "font": 30
+      },
+      "Label1": {
+        "rect": [
+          421,
+          167,
+          151,
+          45
+        ],
+        "text": "继续游戏",
+        "font": 30
+      },
+      "Button3": {
+        "rect": [
+          357,
+          248,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Button2": {
+        "rect": [
+          357,
+          360,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Button1": {
+        "rect": [
+          357,
+          136,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Picture3": {
+        "rect": [
+          332,
+          88,
+          17,
+          17
+        ],
+        "image": "NewCommon_3:0"
+      },
+      "Picture4": {
+        "rect": [
+          349,
+          511,
+          274,
+          18
+        ],
+        "image": "NewCommon_3:1"
+      },
+      "Picture5": {
+        "rect": [
+          349,
+          88,
+          274,
+          18
+        ],
+        "image": "NewCommon_3:2"
+      },
+      "Picture6": {
+        "rect": [
+          331,
+          105,
+          19,
+          407
+        ],
+        "image": "NewCommon_3:3"
+      },
+      "Picture7": {
+        "rect": [
+          622,
+          106,
+          18,
+          406
+        ],
+        "image": "NewCommon_3:5"
+      },
+      "Picture8": {
+        "rect": [
+          622,
+          88,
+          18,
+          18
+        ],
+        "image": "NewCommon_3:6"
+      },
+      "Picture9": {
+        "rect": [
+          332,
+          511,
+          18,
+          18
+        ],
+        "image": "NewCommon_3:7"
+      },
+      "Picture10": {
+        "rect": [
+          622,
+          511,
+          18,
+          18
+        ],
+        "image": "NewCommon_3:8"
+      },
+      "Picture11": {
+        "rect": [
+          350,
+          106,
+          272,
+          405
+        ],
+        "image": "NewCommon_3:5"
+      }
+    },
+    "PaPaSummarize": {
+      "Label14": {
+        "rect": [
+          153,
+          110,
+          228,
+          37
+        ],
+        "text": "4KEY  EASY",
+        "font": 38
+      },
+      "Label10": {
+        "rect": [
+          666,
+          188,
+          102,
+          34
+        ],
+        "text": "9999",
+        "font": 30
+      },
+      "Label1": {
+        "rect": [
+          174,
+          13,
+          226,
+          34
+        ],
+        "text": "12312312",
+        "font": 24
+      },
+      "Label2": {
+        "rect": [
+          174,
+          50,
+          225,
+          24
+        ],
+        "text": "32423",
+        "font": 24
+      },
+      "Picture8": {
+        "rect": [
+          484,
+          412,
+          98,
+          31
+        ],
+        "image": "NewCommon_2:25"
+      },
+      "Picture9": {
+        "rect": [
+          652,
+          410,
+          98,
+          31
+        ],
+        "image": "NewCommon_2:26"
+      },
+      "Picture10": {
+        "rect": [
+          791,
+          409,
+          98,
+          31
+        ],
+        "image": "NewCommon_2:27"
+      },
+      "Picture11": {
+        "rect": [
+          269,
+          413,
+          103,
+          32
+        ],
+        "image": "Summarize:42"
+      },
+      "Button3": {
+        "rect": [
+          1,
+          545,
+          201,
+          77
+        ],
+        "image": "NewCommon_4:30"
+      },
+      "Picture6": {
+        "rect": [
+          281,
+          230,
+          110,
+          106
+        ],
+        "image": "Summarize:54"
+      },
+      "Picture79": {
+        "rect": [
+          352,
+          238,
+          78,
+          75
+        ],
+        "image": "Summarize:47"
+      },
+      "Picture78": {
+        "rect": [
+          243,
+          238,
+          78,
+          75
+        ],
+        "image": "Summarize:47"
+      },
+      "Picture77": {
+        "rect": [
+          399,
+          240,
+          61,
+          57
+        ],
+        "image": "Summarize:48"
+      },
+      "Picture43": {
+        "rect": [
+          217,
+          240,
+          61,
+          57
+        ],
+        "image": "Summarize:48"
+      },
+      "PaPaComboTxt": {
+        "rect": [
+          740,
+          360,
+          77,
+          27
+        ],
+        "text": "9999",
+        "font": 24
+      },
+      "Picture45": {
+        "rect": [
+          685,
+          340,
+          60,
+          60
+        ],
+        "image": "Summarize:39"
+      },
+      "Label3": {
+        "rect": [
+          581,
+          413,
+          77,
+          27
+        ],
+        "text": "9999",
+        "font": 24
+      },
+      "Label4": {
+        "rect": [
+          733,
+          413,
+          77,
+          27
+        ],
+        "text": "9999",
+        "font": 24
+      },
+      "Label5": {
+        "rect": [
+          874,
+          413,
+          77,
+          27
+        ],
+        "text": "9999",
+        "font": 24
+      },
+      "Label6": {
+        "rect": [
+          389,
+          413,
+          77,
+          27
+        ],
+        "text": "12345",
+        "font": 26
+      },
+      "Label8": {
+        "rect": [
+          745,
+          465,
+          177,
+          52
+        ],
+        "text": "再玩一次",
+        "font": 35
+      },
+      "Label11": {
+        "rect": [
+          464,
+          465,
+          177,
+          52
+        ],
+        "text": "换首歌曲",
+        "font": 35
+      },
+      "Label16": {
+        "rect": [
+          756,
+          557,
+          177,
+          52
+        ],
+        "text": "查看排行榜",
+        "font": 24
+      },
+      "Button1": {
+        "rect": [
+          739,
+          545,
+          195,
+          81
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "btnOnceMore": {
+        "rect": [
+          696,
+          437,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Button2": {
+        "rect": [
+          414,
+          437,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Picture2": {
+        "rect": [
+          426,
+          183,
+          175,
+          47
+        ],
+        "image": "Summarize:49"
+      },
+      "Label7": {
+        "rect": [
+          212,
+          558,
+          268,
+          47
+        ],
+        "text": "亲，来SHOW个成绩呦！",
+        "font": 20
+      },
+      "Picture36": {
+        "rect": [
+          133,
+          157,
+          827,
+          345
+        ],
+        "image": "Summarize:24"
+      },
+      "Picture28": {
+        "rect": [
+          -1,
+          107,
+          433,
+          44
+        ],
+        "image": "Summarize:1"
+      },
+      "Picture17": {
+        "rect": [
+          1,
+          149,
+          433,
+          3
+        ],
+        "image": "NewCommon_2:12"
+      },
+      "Picture16": {
+        "rect": [
+          473,
+          0,
+          487,
+          35
+        ],
+        "image": "Summarize:32"
+      },
+      "Picture15": {
+        "rect": [
+          264,
+          0,
+          211,
+          102
+        ],
+        "image": "Summarize:31"
+      },
+      "Picture14": {
+        "rect": [
+          165,
+          0,
+          100,
+          102
+        ],
+        "image": "Summarize:30"
+      },
+      "Picture13": {
+        "rect": [
+          0,
+          0,
+          166,
+          102
+        ],
+        "image": "Summarize:29"
+      },
+      "Picture22": {
+        "rect": [
+          15,
+          14,
+          148,
+          60
+        ]
+      },
+      "Picture18": {
+        "rect": [
+          -1,
+          593,
+          961,
+          47
+        ],
+        "image": "NewCommon_4:1"
+      },
+      "bgframe1": {
+        "rect": [
+          727,
+          283,
+          24,
+          50
+        ],
+        "image": "Summarize:15"
+      },
+      "bgframe2": {
+        "rect": [
+          751,
+          283,
+          170,
+          50
+        ],
+        "image": "Summarize:16"
+      },
+      "bgframe3": {
+        "rect": [
+          921,
+          283,
+          24,
+          50
+        ],
+        "image": "Summarize:17"
+      },
+      "Label9": {
+        "rect": [
+          827,
+          296,
+          93,
+          20
+        ],
+        "font": 20
+      },
+      "Label15": {
+        "rect": [
+          752,
+          296,
+          73,
+          20
+        ],
+        "font": 20
+      },
+      "PaPaStar1": {
+        "rect": [
+          275,
+          209,
+          124,
+          134
+        ]
+      },
+      "PaPaStar2": {
+        "rect": [
+          243,
+          234,
+          78,
+          103
+        ]
+      },
+      "PaPaStar3": {
+        "rect": [
+          351,
+          238,
+          78,
+          103
+        ]
+      },
+      "PaPaStar4": {
+        "rect": [
+          217,
+          233,
+          61,
+          56
+        ]
+      },
+      "PaPaStar5": {
+        "rect": [
+          393,
+          234,
+          61,
+          56
+        ]
+      },
+      "Picture81": {
+        "rect": [
+          819,
+          336,
+          141,
+          67
+        ],
+        "image": "Summarize:51"
+      },
+      "Picture82": {
+        "rect": [
+          822,
+          335,
+          141,
+          67
+        ],
+        "image": "Summarize:52"
+      }
+    },
+    "PaPaGameOver": {
+      "Label4": {
+        "rect": [
+          100,
+          330,
+          155,
+          31
+        ],
+        "text": "音符击中50%",
+        "font": 24
+      },
+      "Label5": {
+        "rect": [
+          189,
+          93,
+          224,
+          32
+        ],
+        "text": "4Key  Easy",
+        "font": 38
+      },
+      "Label3": {
+        "rect": [
+          236,
+          496,
+          177,
+          52
+        ],
+        "text": "返回首页",
+        "font": 30
+      },
+      "Label2": {
+        "rect": [
+          556,
+          497,
+          177,
+          52
+        ],
+        "text": "再来一次",
+        "font": 30
+      },
+      "Label1": {
+        "rect": [
+          414,
+          332,
+          534,
+          38
+        ],
+        "text": "123456789",
+        "font": 20
+      },
+      "EnergyIcon": {
+        "rect": [
+          717,
+          505,
+          28,
+          34
+        ],
+        "image": "NewCommon_4:22"
+      },
+      "BtnRetry": {
+        "rect": [
+          511,
+          468,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "BtnReturn": {
+        "rect": [
+          190,
+          468,
+          253,
+          111
+        ],
+        "image": "NewCommon_2:8"
+      },
+      "Picture4": {
+        "rect": [
+          161,
+          324,
+          797,
+          49
+        ],
+        "image": "FloorGameOver:1"
+      }
+    }
+  },
+  "frames": {
+    "NewCommon_2:2": [
+      1,
+      1,
+      480,
+      320
+    ],
+    "SelectLine:25": [
+      483,
+      1,
+      407,
+      140
+    ],
+    "SelectLine:24": [
+      892,
+      1,
+      407,
+      140
+    ],
+    "SelectLine:23": [
+      1301,
+      1,
+      407,
+      140
+    ],
+    "SelectLine:4": [
+      1,
+      323,
+      407,
+      140
+    ],
+    "SelectLine:3": [
+      410,
+      323,
+      407,
+      140
+    ],
+    "SelectLine:2": [
+      819,
+      323,
+      407,
+      140
+    ],
+    "NewCommon_2:8": [
+      1228,
+      323,
+      253,
+      111
+    ],
+    "NewCommon_1:0": [
+      1483,
+      323,
+      253,
+      111
+    ],
+    "Summarize:54": [
+      1738,
+      323,
+      110,
+      106
+    ],
+    "NewCommon_2:3": [
+      1850,
+      323,
+      1,
+      102
+    ],
+    "NewCommon_2:49": [
+      1,
+      465,
+      277,
+      100
+    ],
+    "PaPaGaming:79": [
+      280,
+      465,
+      960,
+      93
+    ],
+    "NewCommon_2:55": [
+      1242,
+      465,
+      76,
+      88
+    ],
+    "NewCommon_4:30": [
+      1320,
+      465,
+      201,
+      77
+    ],
+    "Summarize:47": [
+      1523,
+      465,
+      78,
+      75
+    ],
+    "PaPaGaming:48": [
+      1603,
+      465,
+      82,
+      70
+    ],
+    "PaPaGaming:49": [
+      1687,
+      465,
+      82,
+      70
+    ],
+    "Summarize:39": [
+      1771,
+      465,
+      60,
+      60
+    ],
+    "Summarize:48": [
+      1833,
+      465,
+      61,
+      57
+    ],
+    "SelectLine:6": [
+      1,
+      567,
+      960,
+      47
+    ],
+    "Summarize:49": [
+      963,
+      567,
+      175,
+      47
+    ],
+    "PaPaGaming:46": [
+      1140,
+      567,
+      44,
+      44
+    ],
+    "PaPaGaming:47": [
+      1186,
+      567,
+      44,
+      44
+    ],
+    "NewCommon_2:7": [
+      1232,
+      567,
+      314,
+      43
+    ],
+    "NewCommon_2:6": [
+      1548,
+      567,
+      314,
+      43
+    ],
+    "NewCommon_4:2": [
+      1864,
+      567,
+      1,
+      39
+    ],
+    "PaPaGaming:78": [
+      1867,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:77": [
+      1880,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:76": [
+      1893,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:75": [
+      1906,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:74": [
+      1919,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:73": [
+      1932,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:72": [
+      1945,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:71": [
+      1958,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:70": [
+      1971,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:69": [
+      1984,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:68": [
+      1997,
+      567,
+      12,
+      34
+    ],
+    "PaPaGaming:67": [
+      2011,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:66": [
+      2024,
+      567,
+      11,
+      34
+    ],
+    "PaPaGaming:65": [
+      1,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:64": [
+      14,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:63": [
+      27,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:62": [
+      40,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:61": [
+      53,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:60": [
+      66,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:59": [
+      79,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:58": [
+      92,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:57": [
+      105,
+      616,
+      11,
+      34
+    ],
+    "PaPaGaming:56": [
+      118,
+      616,
+      11,
+      34
+    ],
+    "NewCommon_4:22": [
+      131,
+      616,
+      28,
+      34
+    ],
+    "Summarize:42": [
+      161,
+      616,
+      103,
+      32
+    ],
+    "NewCommon_2:25": [
+      266,
+      616,
+      98,
+      31
+    ],
+    "NewCommon_2:26": [
+      366,
+      616,
+      98,
+      31
+    ],
+    "NewCommon_2:27": [
+      466,
+      616,
+      98,
+      31
+    ],
+    "NewCommon_3:0": [
+      566,
+      616,
+      18,
+      18
+    ],
+    "NewCommon_3:1": [
+      586,
+      616,
+      1,
+      18
+    ],
+    "NewCommon_3:2": [
+      589,
+      616,
+      1,
+      18
+    ],
+    "NewCommon_3:6": [
+      592,
+      616,
+      18,
+      18
+    ],
+    "NewCommon_3:7": [
+      612,
+      616,
+      18,
+      18
+    ],
+    "NewCommon_3:8": [
+      632,
+      616,
+      18,
+      18
+    ],
+    "NewCommon_3:5": [
+      652,
+      616,
+      2,
+      2
+    ],
+    "NewCommon_3:3": [
+      656,
+      616,
+      18,
+      1
+    ],
+    "FloorGameOver:1": [
+      676,
+      616,
+      757,
+      1
+    ],
+    "Summarize:24": [
+      1,
+      653,
+      827,
+      345
+    ],
+    "Summarize:1": [
+      830,
+      653,
+      433,
+      1
+    ],
+    "NewCommon_2:12": [
+      1265,
+      653,
+      433,
+      3
+    ],
+    "Summarize:32": [
+      1700,
+      653,
+      1,
+      35
+    ],
+    "Summarize:31": [
+      1703,
+      653,
+      210,
+      102
+    ],
+    "Summarize:30": [
+      1915,
+      653,
+      1,
+      102
+    ],
+    "Summarize:29": [
+      1,
+      1000,
+      166,
+      102
+    ],
+    "NewCommon_4:1": [
+      169,
+      1000,
+      1,
+      47
+    ],
+    "Summarize:15": [
+      172,
+      1000,
+      24,
+      50
+    ],
+    "Summarize:16": [
+      198,
+      1000,
+      1,
+      50
+    ],
+    "Summarize:17": [
+      201,
+      1000,
+      24,
+      50
+    ],
+    "Summarize:51": [
+      227,
+      1000,
+      141,
+      67
+    ],
+    "Summarize:52": [
+      370,
+      1000,
+      141,
+      67
+    ],
+    "Summarize:44": [
+      513,
+      1000,
+      124,
+      134
+    ],
+    "Summarize:45": [
+      639,
+      1000,
+      78,
+      103
+    ],
+    "Summarize:46": [
+      719,
+      1000,
+      61,
+      56
+    ],
+    "NewCommon_2:28": [
+      782,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:29": [
+      833,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:30": [
+      884,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:31": [
+      935,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:32": [
+      986,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:33": [
+      1037,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:34": [
+      1088,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:48": [
+      1139,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:35": [
+      1190,
+      1000,
+      49,
+      51
+    ],
+    "NewCommon_2:36": [
+      1241,
+      1000,
+      49,
+      51
+    ]
+  },
+  "sourceApkSha256": "b46d981d54fa2cd60dcb3a37b81dc98f3baeb5a5a3cc0300780d6b9794cce795",
+  "sources": {
+    "assets/data/res/ui/NewCommon_2.bsprite": "e094e428c8989b2f72e81d52be5d855bd9a85bc86ba2637571d5c07b549e60b3",
+    "assets/data/res/ui/NewCommon_2.png": "507eac6918f9c49c01dda0bcc3abf034761f7713acb7c22954cb327846bd1b5f",
+    "assets/data/res/ui/SelectLine.bsprite": "e3eafe871903affbef4954c1b68dd09bf435b3de343f6a0ce865b6f4b16f3338",
+    "assets/data/res/ui/SelectLine.png": "54f82cd436f521690db794140a193aff1ac6615ce24d2f69a6545f64cef5140c",
+    "assets/data/res/ui/NewCommon_4.bsprite": "25b11944aa145762d0fc9b0becaeb95526ace1b919f99457a15a4047d1a12c6f",
+    "assets/data/res/ui/NewCommon_4.png": "76dc42f679d75f509d8fe66cd60738225b26ef4ada5597921f02131247298fca",
+    "assets/ui/Tap/SelectMode.uilayout": "a6a3e55ad1e8353d91c644ba467d8e45a9465859e68ee4240f2f883d39be79d9",
+    "assets/data/res/ui/PaPaGaming.bsprite": "fa23253c8b749e38f021c15cfdadf483176267e4e1400434d4a7803dd6dcfeef",
+    "assets/data/res/ui/PaPaGaming.png": "2a70d3f51c7dcecff1e5990482a93cf2419d343f08baeb6a627b77b7727f07bd",
+    "assets/ui/Tap/PaPaGaming.uilayout": "5eccfce6036af47325d737952bcf6d5c2500e3dbe25fbce888d1010afdfca963",
+    "assets/data/res/ui/NewCommon_3.bsprite": "888961374346ca53f6b18454c7836fd10f5db36d8b275d5b9c8b1a5c84904a84",
+    "assets/data/res/ui/NewCommon_3.png": "e16944d374212e5d1a655375233de9a727ecdc2a5674e1136dffaed1744e9ee4",
+    "assets/ui/Tap/PaPaGamePause.uilayout": "39a0f87d5ce20ddaebea9add252e7d86d0fc54936d92fdfaaddb92cff447b6dd",
+    "assets/data/res/ui/Summarize.bsprite": "a7e03257d0915a9ccfae2bf6c9a33f62a74410bfb7ebffd46ff1bf33abf581b4",
+    "assets/data/res/ui/Summarize.png": "386a459384f28e0db524c776d5b43512ce513d15d3f5fd71aa11f251a64344a1",
+    "assets/ui/Tap/PaPaSummarize.uilayout": "dcb9134dd14ce66e27803b36672b0442fae15ddafe9a34d82122e756306492ee",
+    "assets/data/res/ui/FloorGameOver.bsprite": "6958e8bd0f75d141849566af0e26366a9221d1ebc28c07031c87a38479ba561e",
+    "assets/data/res/ui/FloorGameOver.png": "c9db1f3cfb5fc923a98c6d58dafc23d79f063c710733763612a26db9ab258116",
+    "assets/ui/Tap/PaPaGameOver.uilayout": "9905b5ae8cfd0de2f4d98a15acb7ac2d8734b33c468ea3de8da68acbff20f4ca",
+    "assets/data/res/ui/NewCommon_1.bsprite": "250414e5b3040219270ddb6bc63896c100b5518d957b1e57da6d5f54117c7024",
+    "assets/data/res/ui/NewCommon_1.png": "58ed5a16b1c8872a7066caf58b3d5b1c4d11ccb3eced7fbc562e0c9d7fc8d0e2",
+    "assets/ui/AnimRes/eff_finish_S.ae": "c41190b6e5726894bc636c3bc779cc529e0f61831338fae4ce875ae26e79565c"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "RM64P0B",
+  "platform": "web-desktop",
+  "buildPath": "project://../work/p0b-creator",
+  "outputName": "web-desktop",
+  "startScene": "14d0c67a-8cb9-4aa0-a05b-d5342d44f74f",
+  "scenes": [
+    {
+      "url": "db://assets/Launch.scene",
+      "uuid": "14d0c67a-8cb9-4aa0-a05b-d5342d44f74f"
+    }
+  ],
+  "debug": false,
+  "sourceMaps": false,
+  "designResolution": {
+    "width": 1280,
+    "height": 800,
+    "fitWidth": true,
+    "fitHeight": true
+  },
+  "packages": {
+    "web-desktop": {
+      "useWebGPU": false,
+      "resolution": {
+        "designWidth": 1280,
+        "designHeight": 800
+      }
+    }
+  }
+}

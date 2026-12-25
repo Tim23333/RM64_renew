@@ -1,0 +1,694 @@
+{
+  "frames": {
+    "modal": [
+      4,
+      4,
+      576,
+      384
+    ],
+    "window": [
+      586,
+      4,
+      576,
+      384
+    ],
+    "scroll-track": [
+      1168,
+      4,
+      12,
+      320
+    ],
+    "inset-panel": [
+      1186,
+      4,
+      368,
+      248
+    ],
+    "cover-slot": [
+      1560,
+      4,
+      246,
+      156
+    ],
+    "scroll-thumb": [
+      1812,
+      4,
+      12,
+      92
+    ],
+    "summary": [
+      4,
+      394,
+      416,
+      89
+    ],
+    "catalog-row-disabled": [
+      426,
+      394,
+      416,
+      86
+    ],
+    "catalog-row-normal": [
+      848,
+      394,
+      416,
+      86
+    ],
+    "catalog-row-pressed": [
+      1270,
+      394,
+      416,
+      86
+    ],
+    "catalog-row-selected": [
+      4,
+      489,
+      416,
+      86
+    ],
+    "catalog-row-selected-pressed": [
+      426,
+      489,
+      416,
+      86
+    ],
+    "rank-row-disabled": [
+      848,
+      489,
+      416,
+      86
+    ],
+    "rank-row-normal": [
+      1270,
+      489,
+      416,
+      86
+    ],
+    "rank-row-pressed": [
+      4,
+      581,
+      416,
+      86
+    ],
+    "rank-row-selected": [
+      426,
+      581,
+      416,
+      86
+    ],
+    "rank-row-selected-pressed": [
+      848,
+      581,
+      416,
+      86
+    ],
+    "variant-row-disabled": [
+      1270,
+      581,
+      416,
+      86
+    ],
+    "variant-row-normal": [
+      4,
+      673,
+      416,
+      86
+    ],
+    "variant-row-pressed": [
+      426,
+      673,
+      416,
+      86
+    ],
+    "variant-row-selected": [
+      848,
+      673,
+      416,
+      86
+    ],
+    "variant-row-selected-pressed": [
+      1270,
+      673,
+      416,
+      86
+    ],
+    "home-disabled": [
+      1692,
+      673,
+      91,
+      85
+    ],
+    "home-normal": [
+      1789,
+      673,
+      91,
+      85
+    ],
+    "home-pressed": [
+      1886,
+      673,
+      91,
+      85
+    ],
+    "search-focused": [
+      4,
+      765,
+      384,
+      72
+    ],
+    "search-normal": [
+      394,
+      765,
+      384,
+      72
+    ],
+    "account-slot": [
+      784,
+      765,
+      260,
+      72
+    ],
+    "button-disabled": [
+      1050,
+      765,
+      260,
+      72
+    ],
+    "button-normal": [
+      1316,
+      765,
+      260,
+      72
+    ],
+    "button-pressed": [
+      1582,
+      765,
+      260,
+      72
+    ],
+    "button-selected": [
+      4,
+      843,
+      260,
+      72
+    ],
+    "button-selected-pressed": [
+      270,
+      843,
+      260,
+      72
+    ],
+    "placement-bronze": [
+      536,
+      843,
+      118,
+      62
+    ],
+    "placement-gold": [
+      660,
+      843,
+      118,
+      62
+    ],
+    "placement-silver": [
+      784,
+      843,
+      118,
+      62
+    ],
+    "placement-standard": [
+      908,
+      843,
+      118,
+      62
+    ],
+    "header-strip": [
+      1032,
+      843,
+      416,
+      58
+    ],
+    "notice-strip": [
+      1454,
+      843,
+      416,
+      58
+    ],
+    "icon-account": [
+      1876,
+      843,
+      48,
+      48
+    ],
+    "icon-check": [
+      1930,
+      843,
+      48,
+      48
+    ],
+    "icon-close": [
+      1984,
+      843,
+      48,
+      48
+    ],
+    "icon-cover": [
+      4,
+      921,
+      48,
+      48
+    ],
+    "icon-empty": [
+      58,
+      921,
+      48,
+      48
+    ],
+    "icon-next": [
+      112,
+      921,
+      48,
+      48
+    ],
+    "icon-previous": [
+      166,
+      921,
+      48,
+      48
+    ],
+    "icon-search": [
+      220,
+      921,
+      48,
+      48
+    ],
+    "icon-spinner": [
+      274,
+      921,
+      48,
+      48
+    ],
+    "icon-warning": [
+      328,
+      921,
+      48,
+      48
+    ]
+  },
+  "nodes": {
+    "Slice": {
+      "button-normal": {
+        "rect": [
+          31,
+          0,
+          31,
+          0
+        ]
+      },
+      "catalog-row-normal": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "rank-row-normal": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "variant-row-normal": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "button-pressed": {
+        "rect": [
+          31,
+          0,
+          31,
+          0
+        ]
+      },
+      "catalog-row-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "rank-row-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "variant-row-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "button-selected": {
+        "rect": [
+          31,
+          0,
+          31,
+          0
+        ]
+      },
+      "catalog-row-selected": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "rank-row-selected": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "variant-row-selected": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "button-selected-pressed": {
+        "rect": [
+          31,
+          0,
+          31,
+          0
+        ]
+      },
+      "catalog-row-selected-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "rank-row-selected-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "variant-row-selected-pressed": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "button-disabled": {
+        "rect": [
+          31,
+          0,
+          31,
+          0
+        ]
+      },
+      "catalog-row-disabled": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "rank-row-disabled": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "variant-row-disabled": {
+        "rect": [
+          48,
+          0,
+          48,
+          0
+        ]
+      },
+      "home-normal": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "home-pressed": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "home-disabled": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "window": {
+        "rect": [
+          38,
+          38,
+          38,
+          38
+        ]
+      },
+      "modal": {
+        "rect": [
+          38,
+          38,
+          38,
+          38
+        ]
+      },
+      "search-normal": {
+        "rect": [
+          27,
+          0,
+          27,
+          0
+        ]
+      },
+      "search-focused": {
+        "rect": [
+          27,
+          0,
+          27,
+          0
+        ]
+      },
+      "inset-panel": {
+        "rect": [
+          30,
+          30,
+          30,
+          30
+        ]
+      },
+      "cover-slot": {
+        "rect": [
+          26,
+          28,
+          26,
+          28
+        ]
+      },
+      "account-slot": {
+        "rect": [
+          25,
+          0,
+          25,
+          0
+        ]
+      },
+      "summary": {
+        "rect": [
+          25,
+          0,
+          25,
+          0
+        ]
+      },
+      "header-strip": {
+        "rect": [
+          25,
+          0,
+          25,
+          0
+        ]
+      },
+      "notice-strip": {
+        "rect": [
+          25,
+          0,
+          25,
+          0
+        ]
+      },
+      "icon-search": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-account": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-next": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-previous": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-close": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-check": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-spinner": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-warning": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-empty": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-cover": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "placement-gold": {
+        "rect": [
+          23,
+          0,
+          23,
+          0
+        ]
+      },
+      "placement-silver": {
+        "rect": [
+          23,
+          0,
+          23,
+          0
+        ]
+      },
+      "placement-bronze": {
+        "rect": [
+          23,
+          0,
+          23,
+          0
+        ]
+      },
+      "placement-standard": {
+        "rect": [
+          23,
+          0,
+          23,
+          0
+        ]
+      },
+      "scroll-track": {
+        "rect": [
+          0,
+          9,
+          0,
+          9
+        ]
+      },
+      "scroll-thumb": {
+        "rect": [
+          0,
+          12,
+          0,
+          12
+        ]
+      }
+    }
+  }
+}

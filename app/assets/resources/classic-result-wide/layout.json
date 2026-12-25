@@ -1,0 +1,125 @@
+{
+  "nodes": {},
+  "frames": {
+    "result-score-panel-left": [
+      2,
+      2,
+      996,
+      1035
+    ],
+    "result-score-panel-middle": [
+      1004,
+      2,
+      213,
+      1035
+    ],
+    "result-score-panel-right": [
+      1223,
+      2,
+      75,
+      1035
+    ],
+    "result-action-normal": [
+      2,
+      1043,
+      759,
+      309
+    ],
+    "result-action-pressed": [
+      767,
+      1043,
+      759,
+      309
+    ],
+    "result-cover-cap": [
+      1532,
+      1043,
+      498,
+      306
+    ],
+    "result-cover-cap-edge": [
+      2036,
+      1043,
+      3,
+      306
+    ],
+    "result-header-swoop": [
+      2,
+      1358,
+      630,
+      306
+    ],
+    "result-title-fill": [
+      638,
+      1358,
+      36,
+      306
+    ],
+    "result-score-well-left": [
+      680,
+      1358,
+      81,
+      150
+    ],
+    "result-score-well-middle": [
+      767,
+      1358,
+      126,
+      150
+    ],
+    "result-score-well-right": [
+      899,
+      1358,
+      81,
+      150
+    ],
+    "result-share-normal": [
+      986,
+      1358,
+      552,
+      141
+    ],
+    "result-share-pressed": [
+      2,
+      1670,
+      552,
+      141
+    ],
+    "result-rank-normal": [
+      560,
+      1670,
+      585,
+      132
+    ],
+    "result-rank-pressed": [
+      1151,
+      1670,
+      585,
+      132
+    ],
+    "result-back-normal": [
+      2,
+      1817,
+      498,
+      114
+    ],
+    "result-back-pressed": [
+      506,
+      1817,
+      498,
+      114
+    ],
+    "result-header-rail": [
+      1010,
+      1817,
+      72,
+      105
+    ],
+    "result-panel-lamp-strip": [
+      1088,
+      1817,
+      264,
+      66
+    ]
+  }
+}

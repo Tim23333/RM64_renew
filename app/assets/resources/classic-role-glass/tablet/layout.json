@@ -1,0 +1,371 @@
+{
+  "nodes": {
+    "Stage": {
+      "Safe": {
+        "rect": [
+          132,
+          82,
+          2744,
+          1694
+        ]
+      },
+      "ListBoxAdvRole": {
+        "rect": [
+          248,
+          334,
+          2512,
+          1258
+        ]
+      },
+      "TitlePlate": {
+        "rect": [
+          1066,
+          86,
+          876,
+          114
+        ],
+        "image": "title-plate"
+      },
+      "WindowFrame": {
+        "rect": [
+          113,
+          251,
+          2782,
+          1434
+        ],
+        "image": "window-frame"
+      },
+      "LabelTitle": {
+        "rect": [
+          1066,
+          89,
+          876,
+          108
+        ],
+        "text": "角色选择",
+        "font": 82,
+        "color": "#fff7e8"
+      },
+      "BackCaption": {
+        "rect": [
+          207,
+          89,
+          148,
+          94
+        ],
+        "text": "返回",
+        "font": 35,
+        "color": "#eaf9ff"
+      },
+      "btnBack": {
+        "rect": [
+          132,
+          89,
+          234,
+          94
+        ],
+        "image": "back-normal",
+        "pressed": "back-pressed",
+        "disabled": "back-unavailable"
+      },
+      "PreviousRoles": {
+        "rect": [
+          134,
+          904,
+          94,
+          122
+        ],
+        "image": "previous-normal",
+        "pressed": "previous-pressed",
+        "disabled": "previous-unavailable"
+      },
+      "NextRoles": {
+        "rect": [
+          2782,
+          904,
+          94,
+          122
+        ],
+        "image": "next-normal",
+        "pressed": "next-pressed",
+        "disabled": "next-unavailable"
+      }
+    },
+    "Card": {
+      "Card": {
+        "rect": [
+          0,
+          358,
+          607,
+          1194
+        ]
+      },
+      "Selected": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ]
+      },
+      "portrait": {
+        "rect": [
+          37,
+          272,
+          533,
+          737
+        ]
+      },
+      "name": {
+        "rect": [
+          31,
+          50,
+          533,
+          96
+        ],
+        "font": 79
+      },
+      "level": {
+        "rect": [
+          53,
+          173,
+          258,
+          80
+        ],
+        "font": 52
+      },
+      "action": {
+        "rect": [
+          38,
+          1048,
+          531,
+          109
+        ],
+        "font": 48
+      },
+      "selectedBadge": {
+        "rect": [
+          327,
+          179,
+          244,
+          76
+        ],
+        "font": 34,
+        "image": "selected-badge",
+        "text": "已选中",
+        "labelInset": 47
+      }
+    },
+    "Skin": {
+      "normal": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ],
+        "image": "card-normal",
+        "action": "action-normal",
+        "text": "选择角色",
+        "nameColor": "#f3ca82",
+        "levelColor": "#e1effa",
+        "color": "#f4fbff",
+        "badgeColor": "#f4ffcf"
+      },
+      "selected": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ],
+        "image": "card-selected",
+        "action": "action-selected",
+        "text": "查看详情",
+        "nameColor": "#ffeea9",
+        "levelColor": "#fff4cb",
+        "color": "#f4fbff",
+        "badgeColor": "#f4ffcf"
+      },
+      "unavailable": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ],
+        "image": "card-unavailable",
+        "action": "action-unavailable",
+        "text": "暂不可选",
+        "nameColor": "#f3ca82",
+        "levelColor": "#e1effa",
+        "color": "#dbe2e5",
+        "badgeColor": "#f4ffcf"
+      },
+      "pressed": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ],
+        "image": "card-pressed",
+        "action": "action-pressed",
+        "text": "选择角色",
+        "nameColor": "#f3ca82",
+        "levelColor": "#e1effa",
+        "color": "#f4fbff",
+        "badgeColor": "#f4ffcf"
+      },
+      "selected-pressed": {
+        "rect": [
+          0,
+          0,
+          607,
+          1194
+        ],
+        "image": "card-selected-pressed",
+        "action": "action-selected-pressed",
+        "text": "查看详情",
+        "nameColor": "#ffeea9",
+        "levelColor": "#fff4cb",
+        "color": "#f4fbff",
+        "badgeColor": "#f4ffcf"
+      }
+    }
+  },
+  "frames": {
+    "window-frame": [
+      0,
+      0,
+      2782,
+      1434
+    ],
+    "card-normal": [
+      0,
+      1436,
+      607,
+      1194
+    ],
+    "card-pressed": [
+      609,
+      1436,
+      607,
+      1194
+    ],
+    "card-selected": [
+      1218,
+      1436,
+      607,
+      1194
+    ],
+    "card-selected-pressed": [
+      1827,
+      1436,
+      607,
+      1194
+    ],
+    "card-unavailable": [
+      2436,
+      1436,
+      607,
+      1194
+    ],
+    "next-normal": [
+      0,
+      2632,
+      94,
+      122
+    ],
+    "next-pressed": [
+      96,
+      2632,
+      94,
+      122
+    ],
+    "next-unavailable": [
+      192,
+      2632,
+      94,
+      122
+    ],
+    "previous-normal": [
+      288,
+      2632,
+      94,
+      122
+    ],
+    "previous-pressed": [
+      384,
+      2632,
+      94,
+      122
+    ],
+    "previous-unavailable": [
+      480,
+      2632,
+      94,
+      122
+    ],
+    "title-plate": [
+      576,
+      2632,
+      876,
+      114
+    ],
+    "action-normal": [
+      1454,
+      2632,
+      531,
+      109
+    ],
+    "action-pressed": [
+      1987,
+      2632,
+      531,
+      109
+    ],
+    "action-selected": [
+      0,
+      2756,
+      531,
+      109
+    ],
+    "action-selected-pressed": [
+      533,
+      2756,
+      531,
+      109
+    ],
+    "action-unavailable": [
+      1066,
+      2756,
+      531,
+      109
+    ],
+    "back-normal": [
+      1599,
+      2756,
+      234,
+      94
+    ],
+    "back-pressed": [
+      1835,
+      2756,
+      234,
+      94
+    ],
+    "back-unavailable": [
+      2071,
+      2756,
+      234,
+      94
+    ],
+    "selected-badge": [
+      2307,
+      2756,
+      244,
+      76
+    ]
+  }
+}

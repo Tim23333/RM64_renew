@@ -1,0 +1,1 @@
+package android.content.res;import java.io.*;public class AssetManager {public File root;public InputStream open(String p)throws IOException{return new FileInputStream(new File(root,p.startsWith("rm64/")?p.substring(5):p));}}

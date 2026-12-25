@@ -1,0 +1,1 @@
+package android.media;public class MediaMetadataRetriever {public static final int METADATA_KEY_DURATION=9;public void setDataSource(String s){}public String extractMetadata(int k){return "1000";}public void release(){}}

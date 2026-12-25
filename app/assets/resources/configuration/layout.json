@@ -1,0 +1,708 @@
+{
+  "frames": {
+    "backdrop": [
+      4,
+      4,
+      1240,
+      780
+    ],
+    "card": [
+      1250,
+      4,
+      440,
+      360
+    ],
+    "modal": [
+      4,
+      790,
+      440,
+      360
+    ],
+    "pane": [
+      450,
+      790,
+      440,
+      360
+    ],
+    "rail": [
+      896,
+      790,
+      440,
+      360
+    ],
+    "scroll-track": [
+      1342,
+      790,
+      12,
+      300
+    ],
+    "hero": [
+      1360,
+      790,
+      400,
+      180
+    ],
+    "group-header": [
+      4,
+      1156,
+      400,
+      98
+    ],
+    "notice": [
+      410,
+      1156,
+      400,
+      98
+    ],
+    "pane-header": [
+      816,
+      1156,
+      400,
+      98
+    ],
+    "row": [
+      1222,
+      1156,
+      352,
+      92
+    ],
+    "row-disabled": [
+      1580,
+      1156,
+      352,
+      92
+    ],
+    "row-pressed": [
+      4,
+      1260,
+      352,
+      92
+    ],
+    "row-selected": [
+      362,
+      1260,
+      352,
+      92
+    ],
+    "row-selected-pressed": [
+      720,
+      1260,
+      352,
+      92
+    ],
+    "scroll-thumb": [
+      1078,
+      1260,
+      12,
+      90
+    ],
+    "button-disabled": [
+      1096,
+      1260,
+      304,
+      76
+    ],
+    "button-normal": [
+      1406,
+      1260,
+      304,
+      76
+    ],
+    "button-pressed": [
+      1716,
+      1260,
+      304,
+      76
+    ],
+    "button-selected": [
+      4,
+      1358,
+      304,
+      76
+    ],
+    "button-selected-pressed": [
+      314,
+      1358,
+      304,
+      76
+    ],
+    "nav-disabled": [
+      624,
+      1358,
+      304,
+      76
+    ],
+    "nav-normal": [
+      934,
+      1358,
+      304,
+      76
+    ],
+    "nav-pressed": [
+      1244,
+      1358,
+      304,
+      76
+    ],
+    "nav-selected": [
+      1554,
+      1358,
+      304,
+      76
+    ],
+    "nav-selected-pressed": [
+      4,
+      1440,
+      304,
+      76
+    ],
+    "status-error": [
+      314,
+      1440,
+      204,
+      55
+    ],
+    "status-neutral": [
+      524,
+      1440,
+      204,
+      55
+    ],
+    "status-pending": [
+      734,
+      1440,
+      204,
+      55
+    ],
+    "status-ready": [
+      944,
+      1440,
+      204,
+      55
+    ],
+    "icon-account": [
+      1154,
+      1440,
+      48,
+      48
+    ],
+    "icon-arrow": [
+      1208,
+      1440,
+      48,
+      48
+    ],
+    "icon-board": [
+      1262,
+      1440,
+      48,
+      48
+    ],
+    "icon-check": [
+      1316,
+      1440,
+      48,
+      48
+    ],
+    "icon-close": [
+      1370,
+      1440,
+      48,
+      48
+    ],
+    "icon-diamond": [
+      1424,
+      1440,
+      48,
+      48
+    ],
+    "icon-document": [
+      1478,
+      1440,
+      48,
+      48
+    ],
+    "icon-folder": [
+      1532,
+      1440,
+      48,
+      48
+    ],
+    "icon-import": [
+      1586,
+      1440,
+      48,
+      48
+    ],
+    "icon-info": [
+      1640,
+      1440,
+      48,
+      48
+    ],
+    "icon-library": [
+      1694,
+      1440,
+      48,
+      48
+    ],
+    "icon-lock": [
+      1748,
+      1440,
+      48,
+      48
+    ],
+    "icon-minus": [
+      1802,
+      1440,
+      48,
+      48
+    ],
+    "icon-plus": [
+      1856,
+      1440,
+      48,
+      48
+    ],
+    "icon-refresh": [
+      1910,
+      1440,
+      48,
+      48
+    ],
+    "icon-server": [
+      1964,
+      1440,
+      48,
+      48
+    ],
+    "icon-settings": [
+      4,
+      1522,
+      48,
+      48
+    ],
+    "icon-speed": [
+      58,
+      1522,
+      48,
+      48
+    ],
+    "icon-stack": [
+      112,
+      1522,
+      48,
+      48
+    ],
+    "icon-tuning": [
+      166,
+      1522,
+      48,
+      48
+    ]
+  },
+  "nodes": {
+    "Slice": {
+      "backdrop": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "rail": {
+        "rect": [
+          31,
+          31,
+          31,
+          31
+        ]
+      },
+      "pane": {
+        "rect": [
+          31,
+          31,
+          31,
+          31
+        ]
+      },
+      "card": {
+        "rect": [
+          31,
+          31,
+          31,
+          31
+        ]
+      },
+      "modal": {
+        "rect": [
+          31,
+          31,
+          31,
+          31
+        ]
+      },
+      "pane-header": {
+        "rect": [
+          27,
+          0,
+          27,
+          0
+        ]
+      },
+      "group-header": {
+        "rect": [
+          27,
+          0,
+          27,
+          0
+        ]
+      },
+      "hero": {
+        "rect": [
+          31,
+          30,
+          31,
+          30
+        ]
+      },
+      "notice": {
+        "rect": [
+          27,
+          0,
+          27,
+          0
+        ]
+      },
+      "nav-normal": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "nav-selected": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "nav-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "nav-selected-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "nav-disabled": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "row": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "row-selected": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "row-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "row-selected-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "row-disabled": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "button-normal": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "button-selected": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "button-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "button-selected-pressed": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "button-disabled": {
+        "rect": [
+          30,
+          0,
+          30,
+          0
+        ]
+      },
+      "status-ready": {
+        "rect": [
+          18,
+          0,
+          18,
+          0
+        ]
+      },
+      "status-neutral": {
+        "rect": [
+          18,
+          0,
+          18,
+          0
+        ]
+      },
+      "status-pending": {
+        "rect": [
+          18,
+          0,
+          18,
+          0
+        ]
+      },
+      "status-error": {
+        "rect": [
+          18,
+          0,
+          18,
+          0
+        ]
+      },
+      "icon-board": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-speed": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-folder": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-library": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-account": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-server": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-stack": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-import": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-refresh": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-tuning": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-settings": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-lock": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-diamond": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-check": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-arrow": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-plus": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-minus": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-close": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-info": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "icon-document": {
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "scroll-track": {
+        "rect": [
+          0,
+          10,
+          0,
+          10
+        ]
+      },
+      "scroll-thumb": {
+        "rect": [
+          0,
+          10,
+          0,
+          10
+        ]
+      }
+    }
+  }
+}

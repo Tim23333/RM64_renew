@@ -1,0 +1,1458 @@
+{
+  "nodes": {
+    "PaPaSelectSong": {
+      "FixedWindow1": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "btnRank": {
+        "rect": [
+          744,
+          29,
+          186,
+          60
+        ],
+        "image": "PaPaSelectSong:12",
+        "pressed": "PaPaSelectSong:12",
+        "font": 24
+      },
+      "picRankIcon": {
+        "rect": [
+          775,
+          45,
+          30,
+          30
+        ],
+        "image": "PaPaSelectSong:14"
+      },
+      "picChampionTitle": {
+        "rect": [
+          61,
+          106,
+          137,
+          33
+        ],
+        "image": "PaPaSelectSong:11"
+      },
+      "lstSong": {
+        "rect": [
+          277,
+          95,
+          677,
+          530
+        ],
+        "font": 12
+      },
+      "picVertBar": {
+        "rect": [
+          258,
+          47,
+          62,
+          602
+        ],
+        "image": "NewCommon_2:13"
+      },
+      "picIcon": {
+        "rect": [
+          0,
+          494,
+          278,
+          146
+        ],
+        "image": "NewCommon_4:75"
+      },
+      "pnlChampion": {
+        "rect": [
+          35,
+          100,
+          190,
+          175
+        ],
+        "image": "PaPaSelectSong:19",
+        "slice": [
+          15,
+          0,
+          16,
+          174
+        ]
+      },
+      "pnlSelf": {
+        "rect": [
+          21,
+          270,
+          216,
+          284
+        ],
+        "image": "PaPaSelectSong:18",
+        "slice": [
+          0,
+          50,
+          216,
+          84
+        ]
+      },
+      "btnBack": {
+        "rect": [
+          12,
+          0,
+          202,
+          71
+        ],
+        "image": "NewCommon_2:4",
+        "slice": [
+          78,
+          0,
+          79,
+          71
+        ],
+        "pressed": "NewCommon_2:5",
+        "font": 30
+      },
+      "picBG_C": {
+        "rect": [
+          214,
+          0,
+          746,
+          100
+        ],
+        "image": "NewCommon_2:49",
+        "slice": [
+          276,
+          0,
+          277,
+          100
+        ]
+      },
+      "picBG_L": {
+        "rect": [
+          0,
+          0,
+          214,
+          102
+        ],
+        "image": "NewCommon_2:3"
+      }
+    },
+    "PaPaSongRow": {
+      "lstitemPaPaSelectSong": {
+        "rect": [
+          0,
+          0,
+          665,
+          139
+        ]
+      },
+      "picSongCoverThumb": {
+        "rect": [
+          37,
+          24,
+          140,
+          90
+        ]
+      },
+      "picLevelBG": {
+        "rect": [
+          427,
+          76,
+          101,
+          36
+        ],
+        "image": "PaPaSelectSong:2"
+      },
+      "mpicDifficultyBG": {
+        "rect": [
+          335,
+          75,
+          99,
+          38
+        ],
+        "image": "PaPaSelectSong:3",
+        "state0": "PaPaSelectSong:3",
+        "state1": "PaPaSelectSong:4",
+        "state2": "PaPaSelectSong:5"
+      },
+      "lblDifficulty": {
+        "rect": [
+          335,
+          75,
+          99,
+          38
+        ],
+        "font": 24
+      },
+      "lblArtist": {
+        "rect": [
+          192,
+          75,
+          140,
+          38
+        ],
+        "font": 24
+      },
+      "lblSongName": {
+        "rect": [
+          192,
+          25,
+          140,
+          38
+        ],
+        "font": 24
+      },
+      "btnSelection": {
+        "rect": [
+          0,
+          0,
+          259,
+          139
+        ],
+        "image": "PaPaSelectSong:9",
+        "slice": [
+          60,
+          0,
+          61,
+          139
+        ],
+        "pressed": "PaPaSelectSong:10",
+        "font": 12
+      },
+      "picSongCoverThumbBG": {
+        "rect": [
+          34,
+          21,
+          146,
+          96
+        ],
+        "image": "NewCommon_4:74"
+      },
+      "mpicLevel": {
+        "rect": [
+          442,
+          79,
+          78,
+          32
+        ]
+      }
+    },
+    "PaPaMusicInfo": {
+      "FixedWindow1": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "PicLevelBG": {
+        "rect": [
+          655,
+          208,
+          138,
+          31
+        ],
+        "image": "MusicInfo:0"
+      },
+      "Picture22": {
+        "rect": [
+          58,
+          145,
+          200,
+          120
+        ],
+        "image": "MusicInfo:16"
+      },
+      "Picture27": {
+        "rect": [
+          71,
+          170,
+          148,
+          60
+        ],
+        "image": "NewCommon_4:65"
+      },
+      "LabelDiff": {
+        "rect": [
+          694,
+          166,
+          76,
+          28
+        ],
+        "font": 24
+      },
+      "LabelNote": {
+        "rect": [
+          446,
+          206,
+          164,
+          32
+        ],
+        "font": 24
+      },
+      "LabelSongTime": {
+        "rect": [
+          448,
+          170,
+          208,
+          29
+        ],
+        "font": 24
+      },
+      "LabelSingerName": {
+        "rect": [
+          259,
+          205,
+          150,
+          32
+        ],
+        "font": 24
+      },
+      "LabelSongName": {
+        "rect": [
+          260,
+          166,
+          175,
+          37
+        ],
+        "font": 24
+      },
+      "LabelMoreRank": {
+        "rect": [
+          377,
+          584,
+          128,
+          36
+        ],
+        "font": 30
+      },
+      "BtnStart": {
+        "rect": [
+          559,
+          454,
+          309,
+          121
+        ],
+        "image": "MusicInfo:1",
+        "pressed": "MusicInfo:2",
+        "font": 12
+      },
+      "BtnMoreRank": {
+        "rect": [
+          327,
+          579,
+          211,
+          47
+        ],
+        "image": "MusicInfo:10",
+        "pressed": "MusicInfo:11",
+        "font": 12
+      },
+      "Picture24": {
+        "rect": [
+          912,
+          145,
+          29,
+          128
+        ],
+        "image": "MusicInfo:18"
+      },
+      "Picture23": {
+        "rect": [
+          257,
+          145,
+          655,
+          120
+        ],
+        "image": "MusicInfo:17"
+      },
+      "Picture21": {
+        "rect": [
+          78,
+          427,
+          838,
+          2
+        ],
+        "image": "MusicInfo:14"
+      },
+      "Picture20": {
+        "rect": [
+          20,
+          411,
+          142,
+          49
+        ],
+        "image": "MusicInfo:39"
+      },
+      "Picture19": {
+        "rect": [
+          18,
+          300,
+          146,
+          57
+        ],
+        "image": "MusicInfo:35"
+      },
+      "Picture12": {
+        "rect": [
+          23,
+          143,
+          32,
+          447
+        ],
+        "image": "MusicInfo:9"
+      },
+      "Picture11": {
+        "rect": [
+          888,
+          143,
+          32,
+          447
+        ],
+        "image": "MusicInfo:9"
+      },
+      "Picture10": {
+        "rect": [
+          56,
+          110,
+          830,
+          32
+        ],
+        "image": "MusicInfo:8"
+      },
+      "Picture9": {
+        "rect": [
+          23,
+          110,
+          33,
+          33
+        ],
+        "image": "MusicInfo:7"
+      },
+      "Picture8": {
+        "rect": [
+          886,
+          110,
+          33,
+          33
+        ],
+        "image": "MusicInfo:6"
+      },
+      "Picture7": {
+        "rect": [
+          55,
+          142,
+          833,
+          448
+        ],
+        "image": "NewCommon_4:54"
+      },
+      "Picture6": {
+        "rect": [
+          56,
+          590,
+          831,
+          32
+        ],
+        "image": "MusicInfo:5"
+      },
+      "Picture5": {
+        "rect": [
+          23,
+          590,
+          33,
+          32
+        ],
+        "image": "MusicInfo:4"
+      },
+      "Picture4": {
+        "rect": [
+          887,
+          590,
+          33,
+          32
+        ],
+        "image": "MusicInfo:3"
+      }
+    },
+    "PaPaLoading": {
+      "Label2": {
+        "rect": [
+          76,
+          566,
+          296,
+          43
+        ],
+        "font": 20
+      },
+      "Label1": {
+        "rect": [
+          853,
+          487,
+          79,
+          38
+        ],
+        "font": 24
+      },
+      "Picture9": {
+        "rect": [
+          629,
+          547,
+          281,
+          73
+        ],
+        "image": "Loading:4"
+      },
+      "Picture8": {
+        "rect": [
+          117,
+          478,
+          843,
+          53
+        ],
+        "image": "Loading:3"
+      },
+      "Picture7": {
+        "rect": [
+          127,
+          460,
+          833,
+          183
+        ],
+        "image": "Loading:2"
+      },
+      "Picture6": {
+        "rect": [
+          488,
+          0,
+          472,
+          39
+        ],
+        "image": "NewCommon_4:2"
+      },
+      "Picture5": {
+        "rect": [
+          213,
+          0,
+          277,
+          100
+        ],
+        "image": "NewCommon_2:49"
+      },
+      "Picture1": {
+        "rect": [
+          -17,
+          460,
+          144,
+          183
+        ],
+        "image": "Loading:1"
+      },
+      "Picture4": {
+        "rect": [
+          0,
+          0,
+          214,
+          102
+        ],
+        "image": "NewCommon_2:3"
+      }
+    },
+    "PaPaRoleIntro": {
+      "picMask": {
+        "rect": [
+          40,
+          40,
+          960,
+          640
+        ],
+        "image": "NewCommon_3:5"
+      },
+      "Panel1": {
+        "rect": [
+          284,
+          276,
+          543,
+          150
+        ],
+        "image": "PaPaGaming_1:0",
+        "slice": [
+          91,
+          0,
+          93,
+          0
+        ]
+      },
+      "Picture36": {
+        "rect": [
+          155,
+          164,
+          250,
+          370
+        ]
+      },
+      "Panel2": {
+        "rect": [
+          412,
+          365,
+          339,
+          33
+        ],
+        "image": "PaPaGaming_1:1"
+      },
+      "Label11": {
+        "rect": [
+          572,
+          368,
+          95,
+          31
+        ],
+        "font": 18
+      },
+      "Label10": {
+        "rect": [
+          669,
+          372,
+          68,
+          24
+        ],
+        "font": 18
+      },
+      "Label9": {
+        "rect": [
+          508,
+          373,
+          63,
+          24
+        ],
+        "font": 18
+      },
+      "Label8": {
+        "rect": [
+          427,
+          368,
+          83,
+          31
+        ],
+        "font": 18
+      },
+      "Label7": {
+        "rect": [
+          429,
+          289,
+          416,
+          47
+        ],
+        "font": 30
+      }
+    },
+    "PaPaRank": {
+      "FixedWindow1": {
+        "rect": [
+          0,
+          0,
+          960,
+          640
+        ],
+        "image": "NewCommon_2:2"
+      },
+      "pnlWindow": {
+        "rect": [
+          109,
+          28,
+          798,
+          524
+        ],
+        "image": "NewCommon_2:71",
+        "slice": [
+          27,
+          28,
+          28,
+          29
+        ]
+      },
+      "pnlTitle": {
+        "rect": [
+          109,
+          28,
+          510,
+          53
+        ],
+        "image": "NewCommon_2:50",
+        "slice": [
+          18,
+          0,
+          19,
+          53
+        ]
+      },
+      "lblTitle": {
+        "rect": [
+          109,
+          28,
+          771,
+          53
+        ],
+        "font": 28
+      },
+      "lstRank": {
+        "rect": [
+          386,
+          145,
+          470,
+          376
+        ],
+        "font": 20
+      }
+    }
+  },
+  "frames": {
+    "NewCommon_2:13": [
+      0,
+      0,
+      62,
+      602
+    ],
+    "NewCommon_2:2": [
+      64,
+      0,
+      480,
+      320
+    ],
+    "PaPaGaming:14": [
+      546,
+      0,
+      140,
+      217
+    ],
+    "PaPaGaming:18": [
+      688,
+      0,
+      204,
+      204
+    ],
+    "Loading:1": [
+      894,
+      0,
+      144,
+      183
+    ],
+    "Loading:2": [
+      1040,
+      0,
+      1,
+      183
+    ],
+    "PaPaGaming:0": [
+      1043,
+      0,
+      178,
+      178
+    ],
+    "PaPaGaming:2": [
+      1223,
+      0,
+      178,
+      178
+    ],
+    "PaPaGaming:6": [
+      1403,
+      0,
+      178,
+      178
+    ],
+    "PaPaGaming:84": [
+      1583,
+      0,
+      178,
+      178
+    ],
+    "PaPaGaming:15": [
+      1763,
+      0,
+      88,
+      174
+    ],
+    "PaPaGaming_1:0": [
+      0,
+      604,
+      305,
+      148
+    ],
+    "PaPaSelectSong:10": [
+      307,
+      604,
+      259,
+      139
+    ],
+    "PaPaSelectSong:9": [
+      568,
+      604,
+      259,
+      139
+    ],
+    "MusicInfo:18": [
+      829,
+      604,
+      29,
+      128
+    ],
+    "MusicInfo:1": [
+      860,
+      604,
+      309,
+      121
+    ],
+    "MusicInfo:2": [
+      1171,
+      604,
+      309,
+      121
+    ],
+    "MusicInfo:16": [
+      1482,
+      604,
+      200,
+      120
+    ],
+    "MusicInfo:17": [
+      1684,
+      604,
+      1,
+      120
+    ],
+    "PaPaGaming:1": [
+      1687,
+      604,
+      105,
+      105
+    ],
+    "PaPaGaming:3": [
+      1794,
+      604,
+      105,
+      105
+    ],
+    "PaPaGaming:4": [
+      1901,
+      604,
+      105,
+      105
+    ],
+    "PaPaGaming:50": [
+      0,
+      754,
+      322,
+      105
+    ],
+    "PaPaGaming:7": [
+      324,
+      754,
+      105,
+      105
+    ],
+    "PaPaGaming:8": [
+      431,
+      754,
+      105,
+      105
+    ],
+    "PaPaGaming:86": [
+      538,
+      754,
+      105,
+      105
+    ],
+    "NewCommon_2:3": [
+      645,
+      754,
+      1,
+      102
+    ],
+    "NewCommon_2:49": [
+      648,
+      754,
+      277,
+      100
+    ],
+    "NewCommon_4:27": [
+      927,
+      754,
+      1,
+      96
+    ],
+    "NewCommon_4:24": [
+      930,
+      754,
+      86,
+      89
+    ],
+    "NewCommon_4:25": [
+      1018,
+      754,
+      86,
+      89
+    ],
+    "Loading:4": [
+      1106,
+      754,
+      281,
+      73
+    ],
+    "PauseDelayMinus": [
+      1389,
+      754,
+      108,
+      73
+    ],
+    "PauseDelayMinusPressed": [
+      1499,
+      754,
+      108,
+      73
+    ],
+    "PauseDelayPlus": [
+      1609,
+      754,
+      108,
+      73
+    ],
+    "PauseDelayPlusPressed": [
+      1719,
+      754,
+      108,
+      73
+    ],
+    "PaPaGamingTail:0": [
+      1829,
+      754,
+      75,
+      64
+    ],
+    "PaPaGamingTail:1": [
+      1906,
+      754,
+      75,
+      64
+    ],
+    "PaPaGamingTail:2": [
+      0,
+      861,
+      75,
+      64
+    ],
+    "PaPaGamingTail:3": [
+      77,
+      861,
+      75,
+      64
+    ],
+    "PaPaGaming:54": [
+      154,
+      861,
+      211,
+      63
+    ],
+    "NewCommon_4:65": [
+      367,
+      861,
+      148,
+      60
+    ],
+    "PaPaSelectSong:12": [
+      517,
+      861,
+      186,
+      60
+    ],
+    "PaPaGaming:19": [
+      705,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:20": [
+      761,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:21": [
+      817,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:22": [
+      873,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:23": [
+      929,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:24": [
+      985,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:25": [
+      1041,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:26": [
+      1097,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:27": [
+      1153,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:28": [
+      1209,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:29": [
+      1265,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:30": [
+      1321,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:31": [
+      1377,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:32": [
+      1433,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:33": [
+      1489,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:34": [
+      1545,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:35": [
+      1601,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:36": [
+      1657,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:37": [
+      1713,
+      861,
+      54,
+      59
+    ],
+    "PaPaGaming:38": [
+      1769,
+      861,
+      54,
+      59
+    ],
+    "MusicInfo:35": [
+      1825,
+      861,
+      146,
+      57
+    ],
+    "NewCommon_2:71": [
+      1973,
+      861,
+      55,
+      57
+    ],
+    "PaPaGaming:51": [
+      0,
+      927,
+      154,
+      54
+    ],
+    "PaPaGaming:52": [
+      156,
+      927,
+      188,
+      54
+    ],
+    "NewCommon_2:50": [
+      346,
+      927,
+      34,
+      53
+    ],
+    "MusicInfo:39": [
+      382,
+      927,
+      142,
+      49
+    ],
+    "MusicInfo:10": [
+      526,
+      927,
+      211,
+      47
+    ],
+    "MusicInfo:11": [
+      739,
+      927,
+      211,
+      47
+    ],
+    "PaPaGaming:53": [
+      952,
+      927,
+      123,
+      46
+    ],
+    "PaPaGaming:46": [
+      1077,
+      927,
+      44,
+      44
+    ],
+    "PaPaGaming:47": [
+      1123,
+      927,
+      44,
+      44
+    ],
+    "NewCommon_2:7": [
+      1169,
+      927,
+      314,
+      43
+    ],
+    "PauseFooter": [
+      1485,
+      927,
+      314,
+      43
+    ],
+    "RoleMainUI:0": [
+      1801,
+      927,
+      38,
+      40
+    ],
+    "RoleMainUI:1": [
+      1841,
+      927,
+      1,
+      40
+    ],
+    "RoleMainUI:2": [
+      1844,
+      927,
+      37,
+      40
+    ],
+    "NewCommon_4:2": [
+      1883,
+      927,
+      1,
+      39
+    ],
+    "PaPaSelectSong:3": [
+      1886,
+      927,
+      99,
+      38
+    ],
+    "PaPaSelectSong:2": [
+      0,
+      983,
+      101,
+      36
+    ],
+    "PaPaGaming:16": [
+      103,
+      983,
+      60,
+      35
+    ],
+    "MusicInfo:6": [
+      165,
+      983,
+      33,
+      33
+    ],
+    "MusicInfo:7": [
+      200,
+      983,
+      33,
+      33
+    ],
+    "MusicInfo:8": [
+      235,
+      983,
+      1,
+      33
+    ],
+    "PaPaGaming_1:1": [
+      238,
+      983,
+      289,
+      33
+    ],
+    "PaPaSelectSong:11": [
+      529,
+      983,
+      137,
+      33
+    ],
+    "MusicInfo:3": [
+      668,
+      983,
+      33,
+      32
+    ],
+    "MusicInfo:4": [
+      703,
+      983,
+      33,
+      32
+    ],
+    "MusicInfo:5": [
+      738,
+      983,
+      1,
+      32
+    ],
+    "MusicInfo:0": [
+      741,
+      983,
+      138,
+      31
+    ],
+    "PaPaSelectSong:14": [
+      881,
+      983,
+      30,
+      30
+    ],
+    "PaPaGaming:5": [
+      913,
+      983,
+      28,
+      28
+    ],
+    "PaPaGaming:82": [
+      943,
+      983,
+      28,
+      28
+    ],
+    "PauseDelayBackground": [
+      973,
+      983,
+      75,
+      23
+    ],
+    "PauseFooterLeft": [
+      1050,
+      983,
+      18,
+      18
+    ],
+    "PauseFooterRight": [
+      1070,
+      983,
+      18,
+      18
+    ],
+    "PauseFooterTop": [
+      1090,
+      983,
+      1,
+      18
+    ],
+    "PaPaGaming:119": [
+      1093,
+      983,
+      1,
+      11
+    ],
+    "PaPaGaming:120": [
+      1096,
+      983,
+      1,
+      11
+    ],
+    "PaPaGaming:122": [
+      1099,
+      983,
+      1,
+      11
+    ],
+    "PaPaGaming:17": [
+      1102,
+      983,
+      1,
+      11
+    ],
+    "NewCommon_4:54": [
+      1105,
+      983,
+      3,
+      3
+    ],
+    "MusicInfo:14": [
+      1110,
+      983,
+      838,
+      2
+    ],
+    "NewCommon_3:5": [
+      1950,
+      983,
+      2,
+      2
+    ],
+    "PauseCoverBody": [
+      1954,
+      983,
+      2,
+      2
+    ],
+    "Loading:3": [
+      0,
+      1021,
+      818,
+      1
+    ],
+    "MusicInfo:9": [
+      820,
+      1021,
+      33,
+      1
+    ],
+    "PaPaGaming:13": [
+      855,
+      1021,
+      19,
+      1
+    ],
+    "PaPaGaming:81": [
+      876,
+      1021,
+      19,
+      1
+    ],
+    "PauseCoverLeft": [
+      897,
+      1021,
+      18,
+      1
+    ],
+    "PaPaGaming:10": [
+      917,
+      1021,
+      0,
+      0
+    ],
+    "PaPaGaming:11": [
+      919,
+      1021,
+      0,
+      0
+    ],
+    "PaPaGaming:12": [
+      921,
+      1021,
+      0,
+      0
+    ],
+    "PaPaGaming:9": [
+      923,
+      1021,
+      0,
+      0
+    ],
+    "NewCommon_2:4": [
+      0,
+      1024,
+      79,
+      71
+    ],
+    "NewCommon_2:5": [
+      81,
+      1024,
+      79,
+      71
+    ],
+    "NewCommon_4:74": [
+      162,
+      1024,
+      2,
+      2
+    ],
+    "NewCommon_4:75": [
+      166,
+      1024,
+      278,
+      146
+    ],
+    "PaPaSelectSong:18": [
+      446,
+      1024,
+      216,
+      84
+    ],
+    "PaPaSelectSong:19": [
+      664,
+      1024,
+      31,
+      175
+    ],
+    "PaPaSelectSong:4": [
+      697,
+      1024,
+      99,
+      38
+    ],
+    "PaPaSelectSong:5": [
+      798,
+      1024,
+      99,
+      38
+    ]
+  }
+}

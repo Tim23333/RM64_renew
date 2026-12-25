@@ -1,0 +1,42 @@
+{
+  "name": "RM64P0B",
+  "platform": "android",
+  "buildPath": "project://../work/p0b-creator",
+  "outputName": "android",
+  "startScene": "14d0c67a-8cb9-4aa0-a05b-d5342d44f74f",
+  "scenes": [
+    {
+      "url": "db://assets/Launch.scene",
+      "uuid": "14d0c67a-8cb9-4aa0-a05b-d5342d44f74f"
+    }
+  ],
+  "debug": false,
+  "sourceMaps": false,
+  "designResolution": {
+    "width": 1280,
+    "height": 800,
+    "fitWidth": true,
+    "fitHeight": true
+  },
+  "packages": {
+    "android": {
+      "appABIs": [
+        "arm64-v8a"
+      ],
+      "orientation": {
+        "landscapeLeft": true,
+        "landscapeRight": true,
+        "portrait": false,
+        "upsideDown": false
+      },
+      "renderBackEnd": {
+        "gles3": true,
+        "gles2": false,
+        "vulkan": false
+      }
+    },
+    "native": {
+      "runAfterMake": false
+    }
+  }
+}

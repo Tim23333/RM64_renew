@@ -1,0 +1,153 @@
+{
+  "textureScale": 3,
+  "frames": {
+    "rank9-head-left": [
+      194,
+      1583,
+      1380,
+      303
+    ],
+    "rank9-head-rail": [
+      1580,
+      1583,
+      72,
+      303
+    ],
+    "rank9-head-song": [
+      194,
+      1274,
+      1500,
+      303
+    ],
+    "rank9-key-chip": [
+      194,
+      2321,
+      297,
+      114
+    ],
+    "rank9-difficulty-chip": [
+      497,
+      2321,
+      303,
+      108
+    ],
+    "rank9-row-normal": [
+      194,
+      2,
+      1260,
+      315
+    ],
+    "rank9-row-pressed": [
+      194,
+      323,
+      1260,
+      315
+    ],
+    "rank9-divider": [
+      2,
+      2,
+      186,
+      1806
+    ],
+    "rank9-left-footer": [
+      194,
+      1892,
+      1248,
+      285
+    ],
+    "rank9-tab-normal": [
+      194,
+      644,
+      759,
+      309
+    ],
+    "rank9-tab-pressed": [
+      959,
+      644,
+      759,
+      309
+    ],
+    "rank9-tab-selected": [
+      194,
+      959,
+      759,
+      309
+    ],
+    "rank9-tab-disabled": [
+      959,
+      959,
+      759,
+      309
+    ],
+    "rank9-compact-normal": [
+      1448,
+      1892,
+      585,
+      132
+    ],
+    "rank9-compact-pressed": [
+      194,
+      2183,
+      585,
+      132
+    ],
+    "rank9-compact-selected": [
+      785,
+      2183,
+      585,
+      132
+    ],
+    "rank9-compact-disabled": [
+      1376,
+      2183,
+      585,
+      132
+    ],
+    "rank9-left-edge": [
+      194,
+      1583,
+      3,
+      303
+    ],
+    "rank9-song-edge": [
+      1691,
+      1274,
+      3,
+      303
+    ],
+    "rank9-rail-top": [
+      1580,
+      1583,
+      72,
+      3
+    ]
+  },
+  "nodes": {
+    "Slice": {
+      "rank9-row-normal": {
+        "rect": [
+          348,
+          0,
+          390,
+          0
+        ]
+      },
+      "rank9-row-pressed": {
+        "rect": [
+          348,
+          0,
+          390,
+          0
+        ]
+      },
+      "rank9-left-footer": {
+        "rect": [
+          312,
+          0,
+          210,
+          0
+        ]
+      }
+    }
+  }
+}
