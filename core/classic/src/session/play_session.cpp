@@ -10,6 +10,22 @@ namespace {
 constexpr TimingGrade miss{5, -1};
 constexpr ChartTime max_stage_us = static_cast<ChartTime>(std::numeric_limits<std::int32_t>::max()) * 1000;
 
+// Integrate tempo changes between the finger lifting and the authored end.
+bool within_quarter_beat(const ChartData& chart, ChartTime now, ChartTime tail) {
+    const auto& tempos = chart.tempos();
+    if (tempos.empty() || !chart.tempos_ordered() || now > tail) return false;
+    auto next = std::upper_bound(tempos.begin(), tempos.end(), now,
+        [](ChartTime stamp, const TempoPoint& tempo) { return stamp < tempo.time_us; });
+    double bpm = (next == tempos.begin() ? next : next - 1)->bpm;
+    double elapsed = 0;
+    for (; next != tempos.end() && next->time_us < tail; ++next) {
+        elapsed += (next->time_us - now) * bpm;
+        now = next->time_us;
+        bpm = next->bpm;
+    }
+    return elapsed + (tail - now) * bpm < 15'000'000; // microseconds per minute / 4
+}
+
 } // namespace
 
 bool PlaySession::valid_stamp(ChartTime value) noexcept {
@@ -96,6 +112,7 @@ bool PlaySession::submit_input(const ContactEdge& edge) {
 bool PlaySession::submit_judge_input(const ContactEdge& edge) {
     if (edge.action == ContactAction::cancel_all) {
         // Android delivers a physical cancellation to the original stage as UP for each finger.
+        pending_tails_.clear();
         for (auto& touch : touches_) release(touch, edge.stamp_us);
         touches_.clear();
         return true;
@@ -105,18 +122,20 @@ bool PlaySession::submit_judge_input(const ContactEdge& edge) {
     if (edge.action == ContactAction::down) {
         if (found == touches_.end()) touches_.push_back({edge.id, edge.lane, edge.stamp_us, true, {}, {}, {}});
     } else if (found != touches_.end()) {
-        // Settle the earlier edge before its lane is replaced or its ID is removed.
-        // The timeline cannot insert a second Update between equal timestamps.
-        if (found->match_pending && found->stamp_us == edge.stamp_us) {
+        // A DOWN stamped at the last committed tick cannot schedule another
+        // update there. Settle its same-time siblings in order before MOVE/UP,
+        // even when the next edge is a few milliseconds later.
+        if (found->match_pending) {
             for (auto pending = touches_.begin();; ++pending) {
-                if (pending->match_pending && pending->stamp_us == edge.stamp_us) match(*pending, edge.stamp_us);
+                if (pending->match_pending && pending->stamp_us == found->stamp_us)
+                    match(*pending, pending->stamp_us);
                 if (pending == found) break;
             }
         }
         if (edge.action == ContactAction::move) {
             move(*found, edge);
         } else {
-            release(*found, edge.stamp_us);
+            if (!defer_tail(*found, edge.stamp_us)) release(*found, edge.stamp_us);
             touches_.erase(found);
         }
     }
@@ -124,11 +143,13 @@ bool PlaySession::submit_judge_input(const ContactEdge& edge) {
 }
 
 void PlaySession::clear_contacts() noexcept {
+    pending_tails_.clear();
     for (auto& touch : touches_) end_hold(touch);
     touches_.clear();
 }
 
 void PlaySession::suspend_holds() noexcept {
+    pending_tails_.clear();
     touches_.erase(std::remove_if(touches_.begin(), touches_.end(),
         [](const auto& touch) { return !touch.working; }), touches_.end());
 }
@@ -161,6 +182,9 @@ bool PlaySession::advance(ChartTime stage_us) {
     stage_us -= judge_offset_us_;
     // Stage's UpdateNotes (0x1B6B10) runs before the late pass (0x1B6B94).
     update_repairs(stage_us);
+    pending_tails_.erase(std::remove_if(pending_tails_.begin(), pending_tails_.end(), [&](NoteId id) {
+        return judge_hold_unit(note(id), hold_units(id) - 1, stage_us, nullptr);
+    }), pending_tails_.end());
     for (auto& touch : touches_) {
         if (touch.match_pending && touch.stamp_us <= stage_us) match(touch, stage_us);
         update_hold(touch, stage_us);
@@ -214,13 +238,18 @@ void PlaySession::match(Touch& touch, ChartTime stage) {
     const auto& candidates = candidates_[touch.lane];
     auto& cursor = candidate_cursors_[touch.lane];
     while (cursor < candidates.size() && states_[candidates[cursor]] != NoteState::waiting) ++cursor;
-    // The original scan commits the first eligible entry, even when its raw grade is 5.
+    // Input can arrive after a note's window but before the next timeout tick.
+    // Settle it once before trying the same press on the next note in this lane.
     for (auto index = cursor; index < candidates.size(); ++index) {
         const auto id = candidates[index];
         const auto& candidate = note(id);
         if (states_[id] != NoteState::waiting) continue;
         const auto grade = primary_grade(candidate.time_us, touch.stamp_us);
         if (grade.raw < 0) continue;
+        if (grade.raw == 5) {
+            expire_note(candidate, stage);
+            continue;
+        }
         touch.matched = id;
         touch.segment = 0;
         states_[id] = NoteState::held;
@@ -236,32 +265,50 @@ void PlaySession::match(Touch& touch, ChartTime stage) {
     }
 }
 
+bool PlaySession::judge_hold_unit(const ChartNote& item, std::uint32_t segment, ChartTime stage, const Touch* touch) {
+    // The original adds offset and segment time in f32 before truncating the due time.
+    const float start_ms = static_cast<float>(item.time_us / 1000);
+    const float offset_ms = static_cast<float>(static_cast<double>(hold_offset_us_) / 1000.0);
+    const auto elapsed = segment * chart_scoring_.hold_steps[item.id];
+    const float due_ms = (start_ms + offset_ms) + static_cast<float>(elapsed / 1000);
+    if (stage < static_cast<ChartTime>(due_ms) * 1000) return false;
+    const auto offset = static_cast<ChartTime>(offset_ms) * 1000;
+    report(item.id, JudgementPhase::hold_segment, primary_grade(0, offset),
+           item.lane, 2, stage, touch, false, classify_classic_window(0, offset).raw, segment);
+    return true;
+}
+
+bool PlaySession::defer_tail(Touch& touch, ChartTime stamp) {
+    if (!touch.working || touch.segment == 0) return false;
+    const auto& item = note(*touch.working);
+    if (item.kind != NoteKind::hold || item.chain != ChainPosition::single ||
+        touch.segment + 1 != hold_units(item.id)) return false;
+    const auto now = stamp - hold_offset_us_;
+    const auto tail = item.time_us + item.hold_duration_us();
+    if (primary_grade(now, tail).raw == 5 || !within_quarter_beat(chart_, now, tail)) return false;
+    // Only the last scheduled subdivision survives. The real pointer is free immediately.
+    pending_tails_.push_back(item.id);
+    end_hold(touch);
+    return true;
+}
+
 void PlaySession::update_hold(Touch& touch, ChartTime stage) {
     if (!touch.working) return;
     const auto& working = note(*touch.working);
     if (working.kind == NoteKind::slide) {
         if (primary_grade(working.time_us, stage).raw == 5) {
-            if (working.chain == ChainPosition::single) {
+            const bool repaired = working.next && repair_hold(working.id, touch.segment, stage, &touch);
+            if (!repaired) {
                 report(working.id, JudgementPhase::timeout, miss, working.lane, working.flag, stage, &touch);
             }
-            end_hold(touch, true);
+            end_hold(touch, !repaired);
         }
         return;
     }
 
     const ChartTime elapsed = touch.segment * chart_scoring_.hold_steps[working.id];
     if (elapsed <= working.hold_duration_us()) {
-        // The original adds offset and segment time in f32 before truncating the due time.
-        const float start_ms = static_cast<float>(working.time_us / 1000);
-        const float offset_ms = static_cast<float>(static_cast<double>(hold_offset_us_) / 1000.0);
-        const float due_ms = (start_ms + offset_ms) + static_cast<float>(elapsed / 1000);
-        const auto due = static_cast<ChartTime>(due_ms) * 1000;
-        if (stage >= due) {
-            const auto offset = static_cast<ChartTime>(offset_ms) * 1000;
-            report(working.id, JudgementPhase::hold_segment, primary_grade(0, offset),
-                   working.lane, 2, stage, &touch, false, classify_classic_window(0, offset).raw);
-            ++touch.segment;
-        }
+        if (judge_hold_unit(working, touch.segment, stage, &touch)) ++touch.segment;
         return;
     }
 
@@ -287,7 +334,11 @@ void PlaySession::update_hold(Touch& touch, ChartTime stage) {
 }
 
 void PlaySession::move(Touch& touch, const ContactEdge& edge) {
+    // A missing lane is a transient excursion, not a release. Stationary samples
+    // from a sibling pointer's MOVE cannot retry a prior empty press.
+    if (edge.lane < 0 || touch.lane == edge.lane) return;
     touch.lane = edge.lane;
+    if (defer_tail(touch, edge.stamp_us)) touch.matched.reset();
     if (!touch.matched || note(*touch.matched).kind == NoteKind::tap) {
         touch.stamp_us = edge.stamp_us;
         touch.match_pending = true;
@@ -327,7 +378,7 @@ void PlaySession::move_chain(Touch& touch, const ContactEdge& edge) {
         min_lane = std::min({min_lane, node->lane, lane});
         max_lane = std::max({max_lane, node->lane, lane});
     }
-    if (edge.lane < 0 || (turn && (edge.lane < min_lane || edge.lane > max_lane))) {
+    if (edge.lane < min_lane || edge.lane > max_lane) {
         if (completed_holds_[latest.id] && !latest.next) {
             end_hold(touch);
             return;
@@ -394,6 +445,9 @@ void PlaySession::release(Touch& touch, ChartTime stamp) {
     } else if (working.next && (working.kind == NoteKind::slide || note(*working.next).kind == NoteKind::slide)) {
         // UP uses the scored member, even if MOVE already queued another Hold.
         interrupted = !repair_hold(working.id, touch.segment, stamp, &touch);
+        if (interrupted) {
+            report(working.id, JudgementPhase::chain_break, miss, working.lane, 0x20, stamp, &touch);
+        }
     } else if (working.next) {
         report(root.id, JudgementPhase::early_release, miss, root.lane, root.flag, stamp, &touch);
     }
@@ -426,15 +480,16 @@ void PlaySession::expire(ChartTime stage) {
         if (states_[candidate.id] == NoteState::waiting && !candidate.previous) expired.push_back(candidate.id);
     }
     std::sort(expired.begin(), expired.end());
-    for (const auto id : expired) {
-        const auto& item = note(id);
-        states_[id] = NoteState::finished;
-        if ((item.kind == NoteKind::hold || item.chain == ChainPosition::head) &&
-            repair_hold(id, 0, stage, nullptr)) continue;
-        if (item.kind != NoteKind::tap) gray_on_next_frame_.push_back(id);
-        const bool carries_clock = item.chain == ChainPosition::single && item.kind != NoteKind::hold;
-        report(id, JudgementPhase::timeout, miss, item.lane, item.flag, stage, nullptr, carries_clock);
-    }
+    for (const auto id : expired) expire_note(note(id), stage);
+}
+
+void PlaySession::expire_note(const ChartNote& item, ChartTime stage) {
+    states_[item.id] = NoteState::finished;
+    if ((item.kind == NoteKind::hold || item.chain == ChainPosition::head) &&
+        repair_hold(item.id, 0, stage, nullptr)) return;
+    if (item.kind != NoteKind::tap) gray_on_next_frame_.push_back(item.id);
+    const bool carries_clock = item.chain == ChainPosition::single && item.kind != NoteKind::hold;
+    report(item.id, JudgementPhase::timeout, miss, item.lane, item.flag, stage, nullptr, carries_clock);
 }
 
 std::uint32_t PlaySession::hold_units(NoteId id) const noexcept {

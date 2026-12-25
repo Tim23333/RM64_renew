@@ -19,7 +19,7 @@ type Actions = {
 type Preview = { readonly role?: EntryRole; readonly atlas?: ClassicPlayAtlas; readonly message?: string };
 
 const LAYER_NAMES: Record<StageLayer, string> = {
-    st: '超神按钮', judgement: '判定', combo: '连击', board: '面板', role: '角色', background: '背景', pause: '暂停按钮',
+    st: 'ST 条', judgement: '判定', combo: '连击', board: '面板', role: '角色', background: '背景', pause: '暂停按钮',
 };
 const NIGHT = new Color(16, 23, 41);
 const INK = new Color(231, 242, 255);
@@ -132,7 +132,6 @@ export class ClassicPanelView {
         const setDraft = (next: ClassicPanelSettings) => {
             draft = next;
             actions.change(next);
-            message.string = preview.message ?? '';
             refresh();
         };
         const modify = (changes: Partial<StageTransform>) => {
@@ -186,6 +185,9 @@ export class ClassicPanelView {
         drag.on(Node.EventType.TOUCH_END, release);
         drag.on(Node.EventType.TOUCH_CANCEL, release);
         const refresh = () => {
+            const hint = this.selected === 'st' ? '位置和大小调整按钮与充能条，不透明度也控制轨道光效' :
+                this.selected === 'board' ? 'ST 扫光和持续光效跟随面板移动与缩放' : '';
+            message.string = error || preview.message || hint;
             previewPaint(draft!);
             const current = stageTransform(draft!, this.selected);
             size(Math.log10(current.size / 10) / 2, `${current.size}%`);

@@ -160,16 +160,20 @@ export function configurationToolRows(route: ConfigurationRoute): ConfigurationR
     if (route.page === 'classes') return classes(t);
     if (route.page === 'system') {
         const status = t.diagnostics;
+        const available = !!status?.archiveBytes && !status.pending;
         return [
             { id: 'system-version', title: '版本与设备', text: status ? status.version + ' (' + status.versionCode + ')\n' + status.device + ' · ' + status.android : '' },
             { id: 'system-display', title: '活动显示配置', text: status ? '实测 ' + status.refreshRate + ' Hz · 目标 ' + status.targetFps + ' fps' : '' },
             { id: 'system-actions', title: '运行日志', text: status?.error || status?.message || (status ? status.logLines + ' 行预览 · ' + Math.ceil(status.archiveBytes / 1024) + ' KB 已留存' : ''),
                 wide: true, buttons: [{ text: '刷新', run: () => { void t.refresh(); } },
-                    { text: '复制日志', enabled: !!status?.archiveBytes, run: () => { void t.write('system.copy', {}, false, '日志已复制'); } },
-                    { text: '导出全部日志', enabled: !!status?.archiveBytes, run: () => { void t.write('system.export'); } },
-                    { text: '清理日志', enabled: !!status?.archiveBytes, run: () => t.ask('清理日志', '删除本应用留存的日志，之后的新日志继续记录。', () => {
+                    { text: '复制日志', enabled: available, run: () => { void t.write('system.copy', {}, false, '日志已复制'); } },
+                    { text: '导出全部日志', enabled: available, run: () => { void t.write('system.export'); } },
+                    { text: '清理日志', enabled: available, run: () => t.ask('清理日志', '删除本应用留存的日志，之后的新日志继续记录。', () => {
                         void t.write('system.clear', {}, false, '已清理');
                     }) }] },
+            { id: 'system-report', title: '问题上报', wide: true,
+                text: status?.uploadStatus || '手动上传本应用留存的完整日志，服务器默认保留 7 天。无需登录。',
+                buttons: [{ text: '上传日志', enabled: available, run: () => { void t.write('system.upload', {}, false, ''); } }] },
             { id: 'system-log', title: '最近日志（预览）', text: status?.log || '暂无日志',
                 wide: true, height: 1080 },
         ];

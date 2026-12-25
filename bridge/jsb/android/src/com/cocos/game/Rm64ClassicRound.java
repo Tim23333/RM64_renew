@@ -2,6 +2,7 @@ package com.cocos.game;
 
 import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteException;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -82,6 +83,8 @@ public final class Rm64ClassicRound {
         String error;
         long receipt;
         boolean boardSet, resultCuesStopped, resultRatingRequested;
+        boolean touchStreamOpen;
+        final int[] surfaceLocation = new int[2];
         float left, top, right, bottom, pauseLeft, pauseTop, pauseRight, pauseBottom, stLeft, stTop, stRight, stBottom;
 
         Round(Rm64ClassicLibrary.ClassicSettingsSnapshot settings, CustomSpeed speed,
@@ -679,36 +682,55 @@ public final class Rm64ClassicRound {
         final boolean frozen = "paused".equals(round.state) || "pausing".equals(round.state);
         if (!(frozen || "playing".equals(round.state) || "starting".equals(round.state)) || view == null ||
                 view.getWidth() == 0 || view.getHeight() == 0) return;
-        final long at = nowUs();
-        final boolean regrip = frozen && (round.resumeDeadlineUs == 0 || at < round.resumeDeadlineUs);
+        final long uptimeMs = SystemClock.uptimeMillis();
+        final long receivedUs = nowUs();
+        final boolean regrip = frozen && (round.resumeDeadlineUs == 0 || receivedUs < round.resumeDeadlineUs);
         final int action = event.getActionMasked();
-        if (action == MotionEvent.ACTION_CANCEL) {
+        // A new primary DOWN starts a fresh Android stream even if the previous
+        // window never delivered its last UP. POINTER_DOWN always keeps siblings.
+        if (action == MotionEvent.ACTION_CANCEL || (action == MotionEvent.ACTION_DOWN && round.touchStreamOpen)) {
+            round.touchStreamOpen = false;
             round.touches.cancelUi();
             if (regrip) round.resumeTouches.clear();
-            else round.input.add(new Edge(0, CANCEL_ALL, -1, at));
-            return;
+            else round.input.add(new Edge(0, CANCEL_ALL, -1,
+                    round.sampleTimeUs(event.getEventTime(), uptimeMs, receivedUs)));
+            if (action == MotionEvent.ACTION_CANCEL) return;
         }
+        view.getLocationInWindow(round.surfaceLocation);
         if (action == MotionEvent.ACTION_MOVE) {
-            for (int index = 0; index < event.getPointerCount(); ++index) capture(round, view, event, index, MOVE, at, regrip);
+            // Android batches intermediate moves. Replay by sample, then pointer,
+            // so a rapid turn and return in one callback still traverse both lanes.
+            final int history = event.getHistorySize();
+            for (int h = 0; h <= history; h++) {
+                final long eventMs = h == history ? event.getEventTime() : event.getHistoricalEventTime(h);
+                final long at = round.sampleTimeUs(eventMs, uptimeMs, receivedUs);
+                for (int index = 0; index < event.getPointerCount(); ++index) {
+                    capture(round, view, event.getPointerId(index), MOVE, at, regrip,
+                            h == history ? event.getX(index) : event.getHistoricalX(index, h),
+                            h == history ? event.getY(index) : event.getHistoricalY(index, h));
+                }
+            }
         } else if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN ||
                 action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP) {
-            capture(round, view, event, event.getActionIndex(),
-                    action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN ? DOWN : UP, at, regrip);
+            round.touchStreamOpen = action != MotionEvent.ACTION_UP;
+            int index = event.getActionIndex();
+            capture(round, view, event.getPointerId(index),
+                    action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN ? DOWN : UP,
+                    round.sampleTimeUs(event.getEventTime(), uptimeMs, receivedUs), regrip, event.getX(index), event.getY(index));
         }
     }
 
-    private static void capture(Round round, View view, MotionEvent event, int index, int action, long at, boolean regrip) {
-        final int[] location = new int[2];
-        view.getLocationInWindow(location);
-        final float x = (event.getX(index) - location[0]) / view.getWidth();
-        final float y = (event.getY(index) - location[1]) / view.getHeight();
-        final int id = event.getPointerId(index);
+    private static void capture(Round round, View view, int id, int action, long at, boolean regrip,
+            float windowX, float windowY) {
+        final float x = (windowX - round.surfaceLocation[0]) / view.getWidth();
+        final float y = (windowY - round.surfaceLocation[1]) / view.getHeight();
         final boolean pauseHit = Touches.controlHit(round.pauseLeft, round.pauseTop, round.pauseRight, round.pauseBottom, x, y);
         final boolean uiHit = action == DOWN && (pauseHit || (round.manualSuperTimeReady &&
                 Touches.controlHit(round.stLeft, round.stTop, round.stRight, round.stBottom, x, y)));
         // Keep delivering MotionEvents to Cocos. UI-owned contacts never enter the judge.
         if (round.touches.belongsToUi(id, action, uiHit)) return;
         final int lane = Touches.laneAt(round.chart.keys, round.left, round.top, round.right, round.bottom, x, y);
+        if (action == MOVE && lane < 0) return;
         if (regrip) round.resumeTouches.accept(id, action, lane);
         else round.input.add(new Edge(id, action, lane, at));
     }

@@ -322,7 +322,8 @@ final class Rm64ClassicLibrary {
     }
 
     private static ClassicSettingsSnapshot emptySettings(File root) {
-        return new ClassicSettingsSnapshot(root, "", false, DEFAULT_SPEED, Options.DEFAULT, PanelSettings.DEFAULT, 0, 0);
+        int speed = standaloneSpeed().getInt(SPEED_KEY, DEFAULT_SPEED);
+        return new ClassicSettingsSnapshot(root, "", false, speed, Options.DEFAULT, PanelSettings.DEFAULT, 0, 0);
     }
 
     static ClassicSettingsSnapshot readSettingsSnapshot() throws IOException, JSONException {
@@ -388,8 +389,19 @@ final class Rm64ClassicLibrary {
         catch (JSONException error) { throw new IOException("经典设置格式无效", error); }
     }
 
+    // Online and PK can run without storage permission or a local library.
+    // A mounted v5 library always owns its own preset, including its default.
+    private static android.content.SharedPreferences standaloneSpeed() {
+        return GlobalObject.getActivity().getSharedPreferences("rm64-online-speed", 0);
+    }
+
     static void setClassicSpeed(int speed) throws IOException {
-        storeSetting(SPEED_KEY, speedBytes(speed));
+        byte[] value = speedBytes(speed);
+        if (Rm64LibraryLocation.initialized()) {
+            storeSetting(SPEED_KEY, value);
+        } else if (!standaloneSpeed().edit().putInt(SPEED_KEY, speed).commit()) {
+            throw new IOException("在线调速未能保存");
+        }
     }
 
     static Options classicOptions() throws IOException, JSONException {

@@ -505,8 +505,185 @@ void tap_hit_visibility_and_same_stamp_input() {
         session.advance(1301000);
         session.advance(2210000);
         expect(!hidden(session, 2) && !hidden(session, 3) && session.snapshot().stats.grades[5] == 2,
-               "contact-matched Miss and timeout remain visible");
+               "late press and untouched timeout remain visible");
     }
+}
+
+void press_on_committed_tick() {
+    // Android clamps historical samples to the already committed host clock.
+    constexpr std::int64_t tick = 120 * 8333;
+    for (const auto stamp : {tick - 1, tick, tick + 1}) {
+        Session chord(imd({{0, 1000, 1, 0}, {0, 1000, 1, 0}, {0, 2600, 0, 0}}));
+        chord.start();
+        chord.advance(stamp);
+        chord.inputs({{stamp, 7, 1, RM64_CLASSIC_DOWN}, {stamp, 3, 1, RM64_CLASSIC_DOWN},
+                      {stamp + 3000, 3, 1, RM64_CLASSIC_UP}, {stamp + 4000, 7, 1, RM64_CLASSIC_UP}});
+        chord.advance(1500000);
+        rm64_classic_event events[2]{};
+        rm64_classic_event_page page{};
+        ok(rm64_classic_read_events(chord.handle, chord.context(), 0, events, 2, &page), "read clipped chord");
+        expect(chord.snapshot().latest_event == 2 && chord.snapshot().stats.grades[0] == 2 &&
+               events[0].contact_id == 7 && events[1].contact_id == 3 &&
+               events[0].chart_us == stamp && events[1].chart_us == stamp,
+               "short taps keep DOWN order and time even when lifted in reverse before the next tick");
+
+        Session slide(imd({{1, 1000, 1, 1}, {0, 2600, 0, 0}}));
+        slide.start();
+        slide.advance(stamp);
+        slide.inputs({{stamp, 7, 1, RM64_CLASSIC_DOWN}, {stamp + 3000, 7, 2, RM64_CLASSIC_MOVE},
+                      {stamp + 5000, 7, 2, RM64_CLASSIC_UP}});
+        slide.advance(1500000);
+        ok(rm64_classic_read_events(slide.handle, slide.context(), 0, events, 2, &page), "read clipped Slide");
+        expect(page.written == 1 && events[0].chart_us == stamp + 3000 && events[0].raw_grade == 0,
+               "a quick MOVE uses the original binding and its own judgement time");
+    }
+}
+
+void input_window_and_protection() {
+    auto protected_once = [](Session& session, unsigned expected_skill) {
+        std::array<rm64_classic_event, 16> events{};
+        rm64_classic_event_page page{};
+        ok(rm64_classic_read_events(session.handle, session.context(), 0, events.data(), events.size(), &page),
+           "read input protection events");
+        unsigned misses = 0;
+        for (unsigned i = 0; i < page.written; ++i) {
+            const auto& event = events[i];
+            if (event.raw_grade != 5) continue;
+            std::uint32_t mask = 0;
+            ok(rm64_classic_get_event_skill_mask(session.handle, session.context(), event.sequence, &mask),
+               "read protection mask");
+            expect((mask & (1u << expected_skill)) && event.final_grade == 3, "Miss passed through role protection");
+            ++misses;
+        }
+        expect(misses == 1, "one interruption must consume protection exactly once");
+    };
+    const auto linked = imd({{0x62, 1000, 1, 500}, {0x21, 1500, 1, 1}, {0xa2, 1500, 2, 375}, {0, 2600, 0, 0}});
+    const auto hook = imd({{0x61, 1000, 1, 1}, {0xa2, 1000, 2, 375}, {0, 2600, 0, 0}});
+    for (unsigned keys : {4u, 5u, 6u}) {
+        for (unsigned role : {1004u, 1006u}) {
+            const unsigned skill = role == 1004 ? 13 : 17;
+            const std::int64_t last = role == 1004 ? 1219000 : 1215000;
+            const auto hold = imd({{2, 1000, 1, 800}, {0, 2600, 0, 0}});
+            Session included(hold, keys, role);
+            included.start();
+            included.inputs({{last, 1, 1, RM64_CLASSIC_DOWN}});
+            included.advance(1900000);
+            expect(included.snapshot().stats.grades[0] == 7, "positive window endpoint still binds a Hold");
+
+            Session late(hold, keys, role);
+            late.start();
+            late.inputs({{last + 1000, 1, 1, RM64_CLASSIC_DOWN}});
+            late.advance(1900000);
+            protected_once(late, skill);
+            expect(late.snapshot().latest_event == 1, "a late Hold cannot also score subdivisions");
+
+            Session dense(imd({{0, 1000, 1, 0}, {0, 1100, 1, 0}, {0, 2600, 0, 0}}), keys, role);
+            dense.start();
+            dense.inputs({{last + 1000, 7, 1, RM64_CLASSIC_DOWN}});
+            dense.advance(1550000);
+            protected_once(dense, skill);
+            rm64_classic_event tap{};
+            rm64_classic_event_page page{};
+            ok(rm64_classic_read_events(dense.handle, dense.context(), 1, &tap, 1, &page), "read dense press");
+            expect(page.written == 1 && tap.note_id == 1 && tap.contact_id == 7 && tap.raw_grade == 3,
+                   "expired candidate cannot steal the next tap");
+
+            for (unsigned action : {RM64_CLASSIC_UP, RM64_CLASSIC_CANCEL_ALL}) {
+                Session dropped(linked, keys, role);
+                dropped.start();
+                dropped.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}, {1100000, 1, -1, action}});
+                dropped.advance(2200000);
+                protected_once(dropped, skill);
+                expect(dropped.snapshot().latest_event == 2, "release does not revive a broken chain");
+            }
+            Session stuck(hook, keys, role);
+            stuck.start();
+            stuck.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}});
+            stuck.advance(1800000);
+            protected_once(stuck, skill);
+        }
+    }
+}
+
+void pointer_excursions_and_tail_grace() {
+    const auto hold = imd({{2, 1000, 1, 800}, {0, 2600, 0, 0}});
+    auto start = [](Session& session) {
+        session.start();
+        session.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}});
+        session.advance(1650000);
+        expect(session.snapshot().stats.grades[0] == 6, "one subdivision remains");
+    };
+    for (const auto up : {1675000, 1675001}) {
+        Session session(hold);
+        start(session);
+        session.inputs({{up, 1, -1, RM64_CLASSIC_UP}});
+        session.advance(1749000);
+        expect(session.snapshot().latest_event == 6, "release cannot award the last unit early");
+        session.advance(1900000);
+        expect(session.snapshot().stats.grades[0] == (up == 1675000 ? 6 : 7), "strict quarter beat tail grace");
+    }
+    // The tempo doubles at 1700ms. 120ms before the end now exceeds a quarter beat.
+    auto changed = hold;
+    write(changed, 20, 1700, 4);
+    write(changed, 24, UINT64_C(0x406e000000000000), 8);
+    Session faster(changed);
+    start(faster);
+    faster.inputs({{1680000, 1, 1, RM64_CLASSIC_UP}});
+    faster.advance(1900000);
+    expect(faster.snapshot().latest_event == 6, "integrate actual tail tempo");
+    auto slow = hold;
+    write(slow, 12, UINT64_C(0x404e000000000000), 8); // 60 BPM, 250ms quarter
+    for (const auto up : {1599000, 1600000}) {
+        Session session(slow);
+        session.start();
+        session.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}, {up, 1, 1, RM64_CLASSIC_UP}});
+        session.advance(1900000);
+        expect(session.snapshot().latest_event == (up == 1599000 ? 3 : 4), "Great window also limits tail grace");
+    }
+    Session canceled(hold);
+    start(canceled);
+    canceled.inputs({{1680000, 0, -1, RM64_CLASSIC_CANCEL_ALL}});
+    canceled.advance(1900000);
+    expect(canceled.snapshot().latest_event == 6, "physical cancellation never creates a pending tail");
+    Session fold(imd({{0x62, 1000, 1, 500}, {0xa1, 1500, 1, 1}, {0, 2600, 0, 0}}));
+    fold.start();
+    fold.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}, {1450000, 1, 1, RM64_CLASSIC_UP}});
+    fold.advance(1850000);
+    expect(fold.snapshot().stats.grades[5] == 1 && fold.snapshot().stats.grades[0] == 4,
+           "a pending fold still needs a real turn even near the end");
+    for (bool cancel : {false, true}) {
+        Session interrupted(hold);
+        start(interrupted);
+        interrupted.inputs({{1680000, 1, 1, RM64_CLASSIC_UP}});
+        if (cancel) interrupted.inputs({{1700000, 0, -1, RM64_CLASSIC_CANCEL_ALL}});
+        else {
+            ok(rm64_classic_pause(interrupted.handle, interrupted.context(), 1700000), "pause pending tail");
+            ok(rm64_classic_resume(interrupted.handle, interrupted.context(), 1710000), "resume without tail");
+        }
+        interrupted.advance(1900000);
+        expect(interrupted.snapshot().latest_event == 6, "cancel and pause abandon pending tail");
+    }
+    for (bool lifted : {false, true}) {
+        Session next(imd({{2, 1000, 1, 800}, {0, 1680, 2, 0}, {0, 2600, 0, 0}}));
+        start(next);
+        if (lifted) next.inputs({{1680000, 1, 1, RM64_CLASSIC_UP}, {1680000, 1, 2, RM64_CLASSIC_DOWN}});
+        else next.inputs({{1680000, 1, 2, RM64_CLASSIC_MOVE}});
+        next.advance(2000000);
+        expect(next.snapshot().stats.grades[0] == 8, "pending tail does not own the next contact");
+    }
+    Session pair(imd({{2, 1000, 1, 800}, {2, 1000, 2, 800}, {0, 2600, 0, 0}}));
+    pair.start();
+    pair.inputs({{1000000, 1, 1, RM64_CLASSIC_DOWN}, {1000000, 2, 2, RM64_CLASSIC_DOWN},
+                 {1100000, 1, -1, RM64_CLASSIC_MOVE}, {1100000, 2, 2, RM64_CLASSIC_MOVE},
+                 {1200000, 1, 1, RM64_CLASSIC_MOVE}, {1200000, 2, -1, RM64_CLASSIC_UP}});
+    pair.advance(2000000);
+    expect(pair.snapshot().stats.grades[0] == 9 && pair.snapshot().stats.grades[5] == 1,
+           "outside MOVE preserves one pointer while outside UP ends the other");
+    Session empty(imd({{0, 1000, 1, 0}, {0, 2600, 0, 0}}));
+    empty.start();
+    empty.inputs({{600000, 1, 1, RM64_CLASSIC_DOWN}, {1000000, 1, 1, RM64_CLASSIC_MOVE}});
+    empty.advance(1500000);
+    expect(empty.snapshot().stats.grades[5] == 1, "stationary finger cannot replay an empty press");
 }
 
 void missed_hold_gray_feedback() {
@@ -617,7 +794,7 @@ void structural_repair_precedes_chain_break() {
                 Session dropped(linked, keys, role);
                 const auto quota = start_hold(dropped);
                 const bool cancel = action == RM64_CLASSIC_CANCEL_ALL;
-                dropped.inputs({{1100000, cancel ? 0u : 1u, action == RM64_CLASSIC_MOVE ? -1 : cancel ? -1 : 1,
+                dropped.inputs({{1100000, cancel ? 0u : 1u, action == RM64_CLASSIC_MOVE ? 0 : cancel ? -1 : 1,
                                  static_cast<std::uint32_t>(action)}});
                 dropped.advance(1525000);
                 expect_protected(dropped, 0, quota, "release/cancel and out-of-range MOVE repair once without Miss or gray");
@@ -787,7 +964,7 @@ void natural_hold_tail_visibility() {
         for (const auto action : {RM64_CLASSIC_UP, RM64_CLASSIC_MOVE, RM64_CLASSIC_CANCEL_ALL}) {
             Session interrupted(chart, keys);
             start_tail(interrupted);
-            interrupted.inputs({{1350000, 1, -1, static_cast<std::uint32_t>(action)}});
+            interrupted.inputs({{1350000, 1, action == RM64_CLASSIC_MOVE ? 0 : -1, static_cast<std::uint32_t>(action)}});
             interrupted.advance(1643000);
             read(interrupted, 2, RM64_CLASSIC_FINISHED, false);
             expect(effects(interrupted).count == 0, "interrupted tail has no Hold effect");
@@ -1824,6 +2001,9 @@ int main() {
     hold_before_first_tempo();
     visible_note_window_and_consumption();
         tap_hit_visibility_and_same_stamp_input();
+        press_on_committed_tick();
+        input_window_and_protection();
+        pointer_excursions_and_tail_grace();
         natural_hold_tail_visibility();
         missed_hold_gray_feedback();
         structural_repair_precedes_chain_break();

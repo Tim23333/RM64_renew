@@ -66,6 +66,59 @@ public final class ClassicPacketHost {
         }
     }
 
+    // A hook's terminal Slide records its source lane but lights the destination.
+    // Read the event after the original note has scrolled out of the visible window.
+    private static void slide(Method prepare, Method step, Method close, int keys, boolean mirror, boolean hook)
+            throws Exception {
+        int source = 1, target = keys - 1;
+        int count = hook ? 4 : 2;
+        ByteBuffer chart = ByteBuffer.allocate(38 + count * 11).order(ByteOrder.LITTLE_ENDIAN);
+        chart.putInt(5000).putInt(2).putInt(0).putDouble(120).putInt(6000).putDouble(120)
+                .putShort((short) 0x303).putInt(count);
+        if (hook) {
+            chart.putShort((short) 0x61).putInt(1000).put((byte) target).putInt(source - target);
+            chart.putShort((short) 0x22).putInt(1000).put((byte) source).putInt(250);
+        }
+        chart.putShort((short) (hook ? 0xa1 : 1)).putInt(1250).put((byte) source).putInt(target - source);
+        chart.putShort((short) 0).putInt(3500).put((byte) 0).putInt(0);
+        if (mirror) {
+            source = keys - 1 - source;
+            target = keys - 1 - target;
+        }
+        long id = 200 + keys;
+        prepare.invoke(null, chart.array(), id, keys, 0, 0, 0, mirror, 0);
+        try {
+            step.invoke(null, id, 0L, 1, new int[0], new long[0]);
+            if (hook) {
+                step.invoke(null, id, 1000000L, 2, new int[]{7, 0, target, 7, 1, source},
+                        new long[]{1000000L, 1000000L});
+                step.invoke(null, id, 1250000L, 2, new int[0], new long[0]);
+            }
+            int[] inputs = hook ? new int[]{7, 1, target} : new int[]{7, 0, source, 7, 1, target};
+            long[] times = hook ? new long[]{1250000L} : new long[]{1250000L, 1250000L};
+            String receipt = (String) step.invoke(null, id, 1900000L, 2, inputs, times);
+            JSONObject core = new JSONObject(pack(id, receipt)).getJSONObject("core");
+            JSONArray notes = core.getJSONArray("notes");
+            for (int i = 0; i < notes.length(); ++i) {
+                if (notes.getJSONArray(i).getInt(0) == count - 2)
+                    throw new AssertionError("slide target still visible");
+            }
+            JSONArray events = core.getJSONArray("events");
+            int slides = 0;
+            for (int i = 0; i < events.length(); ++i) {
+                JSONArray event = events.getJSONArray(i);
+                if (event.getInt(3) != 2) continue;
+                ++slides;
+                if (event.getInt(4) != 0 || event.getInt(8) != (hook ? source : target)
+                        || event.getInt(16) != target)
+                    throw new AssertionError("wrong scoring or hit lane " + event);
+            }
+            if (slides != 1) throw new AssertionError("missing slide " + events);
+        } finally {
+            close.invoke(null, id);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Method prepare = method("prepareNative", byte[].class, long.class, int.class, int.class, int.class,
                 int.class, boolean.class, int.class);
@@ -87,7 +140,13 @@ public final class ClassicPacketHost {
         } finally {
             close.invoke(null, round);
         }
-        for (int keys = 4; keys <= 6; ++keys) dense(prepare, step, close, keys);
-        System.out.println("PASS JNI 4/5/6K dense frames, stable IDs and event consumption");
+        for (int keys = 4; keys <= 6; ++keys) {
+            dense(prepare, step, close, keys);
+            for (boolean mirror : new boolean[]{false, true}) {
+                slide(prepare, step, close, keys, mirror, false);
+                slide(prepare, step, close, keys, mirror, true);
+            }
+        }
+        System.out.println("PASS JNI 4/5/6K dense frames, stable IDs, mirrored slide and hook lanes");
     }
 }

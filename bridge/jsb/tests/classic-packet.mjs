@@ -21,6 +21,6 @@ assert.ok(holds.some(hold => hold.noteId === 0 && hold.successorId === 2));
 assert.ok(sprites.some(sprite => sprite.id === 'tap:1'));
 assert.equal(played.notes[1][12], true);
 const tap = played.events.find(event => event[2] === 1);
-assert.equal(tap.length, 16);
-assert.deepEqual([tap[8], tap[9], tap[13], tap[15]], [3, 17, 1100000, 0]);
+assert.equal(tap.length, 17);
+assert.deepEqual([tap[8], tap[9], tap[13], tap[15], tap[16]], [3, 17, 1100000, 0, 3]);
 console.log('PASS JNI note layout, linked projection and tap event');

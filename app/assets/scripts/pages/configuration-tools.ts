@@ -64,7 +64,7 @@ export type SongDetail = { songId: string; title: string; artist: string; delayM
 export type ManagedClass = { playlistId: string; name: string; system: boolean; count: number; inGame?: boolean };
 export type ClassMember = { songId: string; title: string; member: boolean };
 export type Diagnostics = { version: string; versionCode: number; android: string; device: string;
-    refreshRate: number; targetFps: number; log: string; logLines: number; archiveBytes: number; message?: string; error?: string };
+    refreshRate: number; targetFps: number; log: string; logLines: number; archiveBytes: number; pending?: boolean; uploadStatus?: string; message?: string; error?: string };
 export type ApplyStatus = { preference: number; measuredHz: number; targetFps: number;
     catalogRevision?: number; ready: boolean; message?: string; libraryError?: string };
 type ChangedChart = { songId: string; chartId: string; path: string; oldDigest: string; newDigest: string };

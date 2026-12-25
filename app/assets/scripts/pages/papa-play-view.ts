@@ -57,7 +57,7 @@ export class PapaPlayView {
         if (frame.notice !== undefined) this.effects.setNotice(frame.notice === 1);
         if (frame.updated) for (const feedback of frame.feedback) {
             this.effects.hit(feedback, frame.stage);
-            this.showFeedback(feedback, frame.stage);
+            this.showFeedback(feedback, frame.stage - frame.offsetMs);
         }
         this.middle.string = frame.countdown >= 0 && !frame.withdraw ?
             String(frame.countdown + 1) : '';
@@ -98,7 +98,8 @@ export class PapaPlayView {
             actor.root.destroy();
             this.noteSprites.delete(id);
         }
-        this.paintFeedback(f.stage);
+        // Paused delay edits shift stage and offset together. They must not age a hit.
+        this.paintFeedback(f.stage - f.offsetMs);
         this.effects.paint(f.stage);
     }
 
@@ -183,12 +184,16 @@ export class PapaPlayView {
             const scale=.9*Math.sin(Math.min(350,Math.max(0,age))*Math.PI/700);
             const alpha=age<350?255:Math.floor((600-age)*255/250);
             const height=label.spriteFrame!.rect.height*scale;
-            this.placeSprite(label,grade.x,Math.trunc(grade.y-height/2-80)+height/2,scale,alpha);
             const count=digits.filter(sprite=>sprite.node.active).length;
+            // Keep the pair centered above the hit. Both sprites use center anchors.
+            const digitHeight=59*scale, gap=6*scale;
+            const total=height+(count ? gap+digitHeight : 0);
+            const top=Math.max(0,grade.y-80-total/2);
+            this.placeSprite(label,grade.x,top+height/2,scale,alpha);
             for (let i=0;i<count;i++) {
-                const width=54*scale,h=59*scale;
+                const width=54*scale;
                 const x=Math.trunc(grade.x-(count%2?width/2:0)+(i-Math.floor(count/2))*width);
-                this.placeSprite(digits[i],x+width/2,Math.trunc(grade.y-h/2-80)+h/2,scale,alpha);
+                this.placeSprite(digits[i],x+width/2,top+height+gap+digitHeight/2,scale,alpha);
             }
         }
     }

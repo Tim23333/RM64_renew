@@ -12,7 +12,7 @@ from local_runs.compile_android import compile_android
 
 HERE = Path(__file__).resolve().parent
 TESTS = (
-    "ClassicPacketHost", "ClassicLifecycleHost", "OnlineControllerHost", "OnlineImdHost",
+    "DiagnosticUploadHost", "ClassicPacketHost", "ClassicLifecycleHost", "OnlineControllerHost", "OnlineImdHost",
     "ClassicOnlineMediaHost", "Rm64ClassicMetricsTest", "Rm64ClassicRoleTest",
     "Rm64ClassicSpeedTest", "Rm64ClassicSongProgressTest", "Rm64ClassicTouchTest", "Rm64OnlinePlayCacheTest",
 )
@@ -51,7 +51,7 @@ def main():
         sample.write_bytes(struct.pack("<IIIdHI", 3000, 1, 0, 120., 0x0303, len(rows))
                            + b"".join(struct.pack("<HIBi", *row) for row in rows))
         packet = root / "packet.json"
-        parameters = {"ClassicPacketHost": [sample, packet],
+        parameters = {"DiagnosticUploadHost": [root], "ClassicPacketHost": [sample, packet],
                       "Rm64ClassicMetricsTest": [sample, "4", "0", "3000000", "3"],
                       "Rm64OnlinePlayCacheTest": [root / "cache"]}
         if args.benchmark:

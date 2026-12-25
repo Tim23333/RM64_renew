@@ -246,7 +246,8 @@ export class ClassicEffectsState {
             this.enteredUs = core.chartUs;
         }
         for (const event of core.events) {
-            const [sequence, stamp, , kind, raw, , , , lane] = event;
+            const [sequence, stamp, , kind, raw] = event;
+            const lane = event[16] ?? event[8];
             if (sequence <= this.lastEvent) continue;
             this.lastEvent = sequence;
             const mask = event[15] ?? 0;
@@ -272,7 +273,7 @@ export class ClassicEffectsState {
 
 export class ClassicEffectsView {
     private readonly stRoot: Node;
-    private readonly stOpacity: UIOpacity;
+    private readonly stOpacities: readonly UIOpacity[];
     private readonly triggerRect: Box;
     private readonly fill: Sprite;
     private readonly fillOpacity: UIOpacity;
@@ -306,7 +307,9 @@ export class ClassicEffectsView {
         sustain.setPosition(-480, 320);
         this.fever = art.clip(sustain, 'eff_fever_board', model.actors.eff_fever_board, { layer: 'base' });
         this.stRoot = node(hudParent, 'PanelSuperTime');
-        this.stOpacity = this.stRoot.addComponent(UIOpacity);
+        // The sweep and sustain follow the board geometry. Apply the ST
+        // setting once to each independent branch, outside the animated layers.
+        this.stOpacities = [this.stRoot, activeBoard, sustain].map(root => root.addComponent(UIOpacity));
         this.triggerRect = model.trigger;
         this.ready = READY_CLIPS.map(name => art.clip(this.stRoot, name, model.actors[name]));
         this.fill = picture(this.stRoot, 'ProgressBarSuperTime', true);
@@ -332,7 +335,8 @@ export class ClassicEffectsView {
         const sx = rect.width / width, sy = rect.height / height;
         this.stRoot.setPosition(rect.x - x * sx - canvas.width / 2, canvas.height / 2 - rect.y + y * sy);
         this.stRoot.setScale(sx, sy, 1);
-        this.stOpacity.opacity = Math.round(opacity * 255 / 100);
+        const alpha = Math.round(opacity * 255 / 100);
+        for (const layer of this.stOpacities) layer.opacity = alpha;
     }
 
     previewSuperTime(): void {
@@ -341,7 +345,7 @@ export class ClassicEffectsView {
         this.fill.fillRange = 1;
         this.ready.forEach(clip => clip.paint(360_000));
         this.intro.paint(-1);
-        this.fever.paint(-1);
+        this.fever.paint(0);
     }
 
     paint(core: RoundCore, state: ClassicEffectsState, playing: boolean, video = false): void {

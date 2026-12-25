@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public final class LegacyDirectoryHost {
+    private static String mode;
     private static final class Folder implements Rm64LegacyLibraryDirectory.Source {
         private final Path path;
         Folder(Path path) { this.path = path; }
@@ -18,10 +19,18 @@ public final class LegacyDirectoryHost {
             return Files.exists(child) ? new Folder(child) : null;
         }
         public boolean directory() { return Files.isDirectory(path); }
+        public long size() throws IOException {
+            if ("unknown".equals(mode)) return -1;
+            String name = path.getFileName().toString();
+            if ("db-full".equals(mode) && name.endsWith(".sqlite")) return Long.MAX_VALUE;
+            if ("media-full".equals(mode) && name.endsWith(".mp3")) return Long.MAX_VALUE / 2;
+            return Files.size(path);
+        }
         public InputStream open() throws IOException { return Files.newInputStream(path); }
     }
 
     public static void main(String[] args) throws Exception {
+        mode = args[4];
         Activity activity = new Activity();
         GlobalObject.activity = activity;
         activity.assets.root = Paths.get(args[0]).toFile();
@@ -44,6 +53,7 @@ public final class LegacyDirectoryHost {
         }
         try {
             String summary = Rm64LegacyLibraryDirectory.importDirectory(new Folder(source), cache, target, phase -> {
+                if ("halt".equals(mode) && phase.equals("正在核对源库并发布 v5")) Runtime.getRuntime().halt(0);
                 if ("change".equals(args[4]) && phase.equals("正在核对源库并发布 v5")) {
                     try {
                         Files.write(source.resolve(Rm64LibrarySchema.DATABASE), new byte[]{1}, java.nio.file.StandardOpenOption.APPEND);
@@ -52,10 +62,10 @@ public final class LegacyDirectoryHost {
                     }
                 }
             });
-            if (!"success".equals(args[4])) throw new AssertionError("unexpected publication");
+            if (!"success".equals(mode) && !"unknown".equals(mode)) throw new AssertionError("unexpected publication");
             System.out.println("PASS_DIRECTORY " + summary);
         } catch (IOException error) {
-            if (!"failure".equals(args[4]) && !"change".equals(args[4])) throw error;
+            if (!"failure".equals(mode) && !"change".equals(mode) && !mode.endsWith("-full")) throw error;
             System.out.println("PASS_REJECTED " + error.getMessage());
         }
     }

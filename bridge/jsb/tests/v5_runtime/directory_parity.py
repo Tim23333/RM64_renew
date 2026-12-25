@@ -1,6 +1,7 @@
 """Compare the on-device conversion engine with the existing desktop converter."""
 from contextlib import closing
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -84,6 +85,19 @@ def verify(run, java, classpath, work):
         reply = host(source, target, 'failure', 'directory-' + case)
         assert message in reply and not target.exists() and hashes(source) == before
 
+    for mode, label in [('db-full', '旧库快照'), ('media-full', '曲库媒体')]:
+        source = create(work / mode)
+        before = hashes(source)
+        target = parent / mode
+        reply = host(source, target, mode, mode)
+        assert label + '空间不足' in reply and 'MiB' in reply
+        assert hashes(source) == before and not target.exists()
+
+    source = create(work / 'unknown-size')
+    before = hashes(source)
+    assert 'PASS_DIRECTORY' in host(source, parent / 'unknown-size', 'unknown', 'directory-stream')
+    assert hashes(source) == before
+
     racing = create(work / 'changed')
     target = parent / 'changed'
     reply = host(racing, target, 'change', 'directory-changing-source')
@@ -95,3 +109,51 @@ def verify(run, java, classpath, work):
     reply = host(unrelated, target, 'failure', 'directory-no-database')
     assert 'RM-library.sqlite' in reply and not target.exists()
     print('PASS_BLUECAT_DIRECTORY_PARITY: v2/v3/v4 rows+media, both pickers, six rejection cases')
+
+    for case in ('owned', 'unexpected', 'symlink'):
+        folder = work / ('interrupted-' + case)
+        source = create(folder / 'BlueCat3')
+        before = hashes(source)
+        private = folder / 'cache'
+        private.mkdir()
+        target = folder / 'RM64/local-v5'
+        cmd = [java, '-Djava.io.tmpdir=' + str(folder), '-cp', classpath,
+               'com.cocos.game.LegacyDirectoryHost', assets, source, private, target]
+        run([*cmd, 'halt'], 'directory-interrupt-' + case)
+        stage, = target.parent.glob('.local-v5-import-*')
+        assert not target.exists() and hashes(source) == before
+        # Even a matching directory name and marker cannot replace the app-private receipt.
+        fake = target.parent / '.local-v5-import-00000000-0000-0000-0000-000000000000'
+        fake.mkdir()
+        (fake / 'pending-00000000-0000-0000-0000-000000000000').touch()
+        foreign = hashes(fake)
+        if case == 'unexpected':
+            (stage / 'library' / 'keep.txt').write_bytes(b'unrelated')
+        if case == 'symlink':
+            chart = stage / 'library/res/song/a/chart.imd'
+            chart.unlink()
+            try:
+                chart.symlink_to(source / 'res/song/a/chart.imd')
+            except OSError as error:
+                if os.name != 'nt':
+                    raise
+                # A normal Windows account may create junctions without symlink privileges.
+                import _winapi
+                destination = folder / 'outside'
+                destination.mkdir()
+                _winapi.CreateJunction(str(destination), str(chart))
+                print('Using a Windows junction instead of a file symlink', error.errno)
+        prior = hashes(stage)
+        reply = run([*cmd, 'success'], 'directory-recover-' + case)
+        assert 'PASS_DIRECTORY' in reply.stdout and target.is_dir()
+        assert hashes(fake) == foreign and hashes(source) == before
+        if case == 'owned':
+            assert not stage.exists() and not list(private.iterdir())
+        else:
+            assert stage.is_dir() and hashes(stage) == prior
+            if case == 'symlink':
+                assert chart.is_symlink() or chart.is_junction()
+                if not chart.is_symlink():
+                    chart.rmdir()
+                    assert destination.is_dir()
+    print('PASS_BLUECAT_IMPORT_STORAGE: capacity, unknown-length input, interrupted recovery and unknown contents')

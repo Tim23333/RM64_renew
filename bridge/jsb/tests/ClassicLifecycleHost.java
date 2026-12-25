@@ -44,6 +44,22 @@ public final class ClassicLifecycleHost {
         @Override void trace(String message) {}
     }
 
+    private static void samples() throws Exception {
+        State s = new State();
+        s.core.put("hostUs", 50_000L);
+        check(s.sampleTimeUs(72, 100, 100_750) == 72_750, "preserve batched sample age");
+        check(s.sampleTimeUs(45, 100, 100_750) == 50_000, "cannot rewind a committed frame");
+        s.input.add(new State.Edge(5, State.DOWN, 1, 73_500));
+        check(s.sampleTimeUs(72, 100, 100_750) == 73_500, "cannot precede a queued pointer");
+        check(s.sampleTimeUs(101, 100, 100_750) == 100_750, "cannot project into the future");
+        s.input.add(new State.Edge(5, State.MOVE, 2, s.sampleTimeUs(80, 100, 100_750)));
+        s.input.add(new State.Edge(5, State.MOVE, 1, s.sampleTimeUs(95, 100, 100_750)));
+        s.apply(State.STEP, 100_750);
+        check(Arrays.equals(s.times, new long[]{73_500, 80_750, 95_750})
+                && Arrays.equals(s.sent, new int[]{5, State.DOWN, 1, 5, State.MOVE, 2, 5, State.MOVE, 1}),
+                "both legs of a batched turn reach the native step");
+    }
+
     private static void playback() throws Exception {
         State s = new State();
         long request = s.playback.begin(State.START);
@@ -121,6 +137,7 @@ public final class ClassicLifecycleHost {
     }
 
     public static void main(String[] args) throws Exception {
+        samples();
         playback();
         results();
         System.out.println("PASS Classic playback, input timing and result coordination");

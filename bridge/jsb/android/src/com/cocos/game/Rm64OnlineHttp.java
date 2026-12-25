@@ -311,8 +311,14 @@ final class Rm64OnlineHttp {
 
     JSONObject enter(String username, String password, String qq, String installationId, JSONObject installed)
             throws IOException, JSONException {
+        return enter(username, password, qq, installationId, installed, () -> true);
+    }
+
+    JSONObject enter(String username, String password, String qq, String installationId, JSONObject installed,
+            java.util.function.BooleanSupplier stillSelected) throws IOException, JSONException {
         JSONObject body = authBody(installationId, installed).put("username", username)
                 .put("password", password).put("qqNumber", qq);
+        if (!stillSelected.getAsBoolean()) throw bad("request_cancelled");
         JSONObject result = session(call("POST", "/api/v2/auth/enter", body, null), body);
         if (!qq.equals(text(result.getJSONObject("qqBinding"), "qqNumber"))) throw bad("invalid_session");
         String action = text(result, "accountAction");
@@ -345,7 +351,20 @@ final class Rm64OnlineHttp {
             body.put(key, text(installed, key));
         }
         body.put("clientVersionCode", number(installed, "clientVersionCode", 1, Long.MAX_VALUE));
-        JSONObject ip = call("GET", "/api/v2/auth/ip", null, null);
+        // As in the Android v2 client, a missing observation is explicitly null.
+        // Never retry the credential POST or ignore a TLS, identity or admission failure.
+        JSONObject ip;
+        try {
+            ip = call("GET", "/api/v2/auth/ip", null, null);
+        } catch (Failure failure) {
+            switch (failure.status) {
+                case 404: case 408: case 500: case 502: case 503: case 504:
+                    return body.put("clientReportedIp", JSONObject.NULL);
+                default: throw failure;
+            }
+        } catch (java.net.SocketTimeoutException | java.net.SocketException | java.io.EOFException unavailable) {
+            return body.put("clientReportedIp", JSONObject.NULL);
+        }
         if (!verified.serverId.equals(uuid(ip, "serverId"))) throw bad("server_identity_changed");
         String source = text(ip, "observedIpSource");
         if (!source.equals("peer") && !source.equals("proxy") && !source.equals("edgeone")) throw bad("invalid_ip_response");
@@ -372,7 +391,7 @@ final class Rm64OnlineHttp {
         if (number(body, "clientVersionCode", 1, Long.MAX_VALUE)
                 != number(identity, "clientVersionCode", 1, Long.MAX_VALUE)
                 || !"client-reported".equals(text(identity, "verification"))
-                || !text(body, "clientReportedIp").equals(text(d, "clientReportedIp"))) throw bad("invalid_session");
+                || !body.get("clientReportedIp").equals(d.get("clientReportedIp"))) throw bad("invalid_session");
         JSONObject binding = d.getJSONObject("qqBinding");
         String method = text(binding, "verificationMethod");
         if (!"bound".equals(text(binding, "status")) || !text(binding, "qqNumber").matches("[1-9][0-9]{4,19}")

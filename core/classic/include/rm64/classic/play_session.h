@@ -121,12 +121,15 @@ private:
     void match(Touch& touch, ChartTime stage);
     [[nodiscard]] bool submit_judge_input(const ContactEdge& edge);
     void update_hold(Touch& touch, ChartTime stage);
+    bool judge_hold_unit(const ChartNote& item, std::uint32_t segment, ChartTime stage, const Touch* touch);
+    bool defer_tail(Touch& touch, ChartTime stamp);
     void move(Touch& touch, const ContactEdge& edge);
     void move_chain(Touch& touch, const ContactEdge& edge);
     void release(Touch& touch, ChartTime stamp);
     void end_hold(Touch& touch, bool interrupted = false);
     void gray_hold_chain(NoteId root) noexcept;
     void expire(ChartTime stage);
+    void expire_note(const ChartNote& item, ChartTime stage);
     [[nodiscard]] std::uint32_t hold_units(NoteId id) const noexcept;
     [[nodiscard]] bool repair_hold(NoteId id, std::uint32_t segment, ChartTime stage, const Touch* touch,
                                    std::optional<NoteId> continuation = {});
@@ -157,6 +160,7 @@ private:
     std::array<std::vector<NoteId>, 6> candidates_;
     std::array<std::size_t, 6> candidate_cursors_{};
     std::vector<Touch> touches_;
+    std::vector<NoteId> pending_tails_;
     std::vector<Repair> repairs_;
     std::vector<JudgementEvent> events_;
     std::optional<ChartTime> stage_us_;

@@ -9,7 +9,7 @@ JDK=Path(os.environ.get('RM64_HOST_JDK','C:/Program Files/Microsoft/jdk-21.0.10.
 LIBS=Path(os.environ.get('RM64_HOST_JARS','work/host-jars'))
 SDK=Path(os.environ.get('RM64_ANDROID_JAR','work/p0-tools/android-sdk/platforms/android-34/android.jar'))
 NAMES=['Rm64LibrarySchema','Rm64LibrarySettings','Rm64LibraryLocation','Rm64LibraryImport','Rm64LibraryOverview','Rm64ClassicLibrary','Rm64PapaLibrary','Rm64RunHistory',
-       'Rm64LegacyLibraryDatabase','Rm64LegacyLibraryDirectory','Rm64LocalRun']
+       'Rm64LegacyLibraryDatabase','Rm64LegacyImportStage','Rm64LegacyLibraryDirectory','Rm64LocalRun']
 cp=os.pathsep.join(str(x) for x in LIBS.glob('*.jar'))
 production=[JAVA/(n+'.java') for n in NAMES]
 def run(cmd,label):

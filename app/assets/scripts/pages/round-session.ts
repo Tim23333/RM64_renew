@@ -46,7 +46,8 @@ export type RoundNote = readonly [id: number, chartUs: number, holdUs: number, k
     hiddenAfterHoldCompletion: boolean, hiddenAfterTapHit: boolean, hiddenByFold: boolean, grayNote: boolean];
 export type RoundEvent = readonly [sequence: number, chartUs: number, noteId: number, phase: number,
     rawGrade: number, secondaryGrade: number, finalGrade: number, rawDistanceMs: number, lane: number,
-    contactId: number, segment: number, flags: number, carrierFlag: number, sourceStampUs: number, sourceOrdinal: number, consumedSkills?: number];
+    contactId: number, segment: number, flags: number, carrierFlag: number, sourceStampUs: number, sourceOrdinal: number,
+    consumedSkills?: number, hitLane?: number];
 
 export interface RoundCore {
     readonly roundId: number;

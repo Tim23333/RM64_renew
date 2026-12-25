@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
 import { setImmediate } from 'node:timers/promises';
 import test from 'node:test';
 import { ConfigurationTools, NativeConfigurationToolPort, CONFIGURATION_REPLY, CONFIGURATION_CHANGED }
@@ -167,4 +169,38 @@ test('opening player settings still surfaces a real profile read error and rejec
     await reading;
     assert.equal(tools.error, '曲库损坏');
     assert.equal(tools.profile, undefined);
+});
+
+test('diagnostics only requests the native confirmation on a button press', async () => {
+    // The diagnostics rows use no Cocos controls. Load the real row factory with its UI imports removed.
+    const code = readFileSync(new URL('../assets/scripts/pages/configuration-tool-rows.ts', import.meta.url), 'utf8');
+    const js = stripTypeScriptTypes(code.replace(/^import .*;$/gm, ''));
+    const { configurationToolRows } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
+    const calls = [];
+    const status = { archiveBytes: 0, logLines: 0, pending: false };
+    const tools = new ConfigurationTools({ request: async (action, data) => {
+        calls.push([action, data]);
+        return action === 'system.get' ? { ...status } : { message: '' };
+    } }, () => {}, () => {});
+    const row = () => configurationToolRows({ page: 'system', tools }).find(x => x.id === 'system-report');
+    tools.select('system');
+    await pause(tools);
+    assert.equal(row().buttons[0].enabled, false);
+    status.archiveBytes = 16532465;
+    await tools.refresh();
+    assert.equal(row().buttons[0].enabled, true);
+    assert.match(row().text, /7 天/);
+    assert.deepEqual(calls.map(c => c[0]), ['system.get', 'system.get']);
+    row().buttons[0].run();
+    await pause(tools);
+    status.pending = true;
+    await tools.refresh();
+    assert.equal(row().buttons[0].enabled, false);
+    status.pending = false;
+    status.uploadStatus = '上传失败（HTTP 429）';
+    tools.select('game');
+    tools.select('system');
+    await pause(tools);
+    assert.equal(row().text, status.uploadStatus);
+    assert.deepEqual(calls.filter(c => c[0] !== 'system.get'), [['system.upload', {}]]);
 });

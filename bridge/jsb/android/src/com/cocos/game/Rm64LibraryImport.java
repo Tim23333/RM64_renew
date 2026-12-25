@@ -114,6 +114,7 @@ public final class Rm64LibraryImport {
     }
 
     private static String finishImport(Activity activity, Uri uri, boolean directory) throws IOException {
+        if (directory) message = "正在检查旧库目录和未完成的导入";
         String summary = directory
             ? Rm64LegacyLibraryDirectory.importTree(activity.getContentResolver(), uri, activity.getCacheDir().toPath(),
                 Rm64LibraryLocation.root().toPath(), progress -> message = progress)
@@ -125,7 +126,9 @@ public final class Rm64LibraryImport {
     }
 
     private static void failure(Exception error) {
-        message = error.getMessage();
+        String phase = state.equals("importing") && message.startsWith("正在") ? message + " · " : "";
+        String reason = error.getMessage();
+        message = phase + (reason == null || reason.isEmpty() ? error.getClass().getSimpleName() : reason);
         Log.e(TAG, "RM64_LIBRARY_IMPORT_FAILED", error);
         state = "failed";
     }

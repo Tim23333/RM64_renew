@@ -1,6 +1,7 @@
 package com.cocos.game;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
@@ -36,11 +37,13 @@ public final class Rm64ConfigurationDiagnostics {
     private static final Object LOCK = new Object();
     private static Rm64ApplicationLog archive;
     private static volatile String captureError;
-    // One clipboard or document operation can own the receipt and snapshot at a time.
+    // Copy, export and confirmed uploads share a single snapshot owner.
     private static boolean pending;
     private static Export pendingPicker;
     private static String message;
     private static String error;
+    private static String uploadStatus;
+    private static java.lang.ref.WeakReference<AlertDialog> prompt; // UI thread only
 
     private Rm64ConfigurationDiagnostics() {}
 
@@ -91,6 +94,8 @@ public final class Rm64ConfigurationDiagnostics {
                 return copy(activity);
             case "system.export":
                 return export(activity);
+            case "system.upload":
+                return confirmUpload(activity);
             case "system.clear":
                 synchronized (LOCK) {
                     requireIdle();
@@ -130,6 +135,8 @@ public final class Rm64ConfigurationDiagnostics {
             readError = "无法读取本机日志";
         }
         synchronized (LOCK) {
+            state.put("pending", pending);
+            if (uploadStatus != null) state.put("uploadStatus", uploadStatus);
             if (message != null) state.put("message", message);
             if (error != null || readError != null) {
                 state.put("error", readError == null ? error
@@ -137,6 +144,63 @@ public final class Rm64ConfigurationDiagnostics {
             }
         }
         return state;
+    }
+
+    // The game bridge may only request the native prompt. No bridge method accepts consent.
+    private static JSONObject confirmUpload(Activity activity) throws Exception {
+        synchronized (LOCK) { requireIdle(); }
+        long size = archive.bytes();
+        if (size == 0) throw new IOException("当前没有可上传的日志");
+        Rm64DiagnosticUpload target = Rm64Online.diagnosticTarget(activity);
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed() || GlobalObject.getActivity() != activity) return;
+            AlertDialog existing = prompt == null ? null : prompt.get();
+            if (existing != null && existing.isShowing() && existing.getOwnerActivity() == activity) return;
+            AlertDialog dialog = new AlertDialog.Builder(activity)
+                    .setTitle("上传完整日志？")
+                    .setMessage("接收服务器\n" + target.origin + "\n\n上传本应用当前留存的全部日志（约 "
+                            + ((size + 1023) / 1024) + " KiB）及应用版本、包名和签名指纹。日志可能包含设备信息、歌曲名、文件路径和账号相关信息。"
+                            + "\n\n仅本次上传，服务器默认保留 7 天。可先取消并导出日志查看。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("上传日志", (window, which) -> startUpload(activity, target))
+                    .create();
+            dialog.setOwnerActivity(activity);
+            try {
+                dialog.show();
+                prompt = new java.lang.ref.WeakReference<>(dialog);
+            } catch (android.view.WindowManager.BadTokenException lostWindow) {
+                synchronized (LOCK) { uploadStatus = "页面已关闭，未上传日志"; }
+                Rm64ConfigurationEvents.changed();
+            }
+        });
+        return receipt("");
+    }
+
+    private static void startUpload(Activity activity, Rm64DiagnosticUpload target) {
+        if (activity.isFinishing() || activity.isDestroyed() || GlobalObject.getActivity() != activity) return;
+        File cache = activity.getCacheDir();
+        synchronized (LOCK) {
+            if (pending) return;
+            pending = true;
+            uploadStatus = "正在打包并上传日志…";
+        }
+        Rm64ConfigurationEvents.changed();
+        new Thread(() -> {
+            String status;
+            try {
+                status = target.send(archive, cache);
+            } catch (Rm64DiagnosticUpload.Rejected rejected) {
+                status = rejected.getMessage();
+            } catch (IOException | RuntimeException failure) {
+                // Transport errors may contain the host, body or private paths.
+                status = "未能确认上传，请检查网络和存储空间。不会自动重试";
+            }
+            synchronized (LOCK) {
+                uploadStatus = status;
+                pending = false;
+            }
+            Rm64ConfigurationEvents.changed();
+        }, "rm64-diagnostics-upload").start();
     }
 
     private static JSONObject copy(Activity activity) throws Exception {

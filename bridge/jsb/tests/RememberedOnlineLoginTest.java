@@ -70,6 +70,7 @@ public final class RememberedOnlineLoginTest {
     private static final class Response {
         final String path, body;
         int status = 200;
+        java.io.IOException connectionError;
         Response(String path, String body) { this.path = path; this.body = body; }
     }
 
@@ -85,7 +86,8 @@ public final class RememberedOnlineLoginTest {
         @Override public void disconnect() {}
         @Override public void connect() {}
         @Override public boolean usingProxy() { return false; }
-        @Override public int getResponseCode() {
+        @Override public int getResponseCode() throws java.io.IOException {
+            if (reply.connectionError != null) throw reply.connectionError;
             check(!getInstanceFollowRedirects() && !getUseCaches(), "auth redirects and caching disabled");
             check(getRequestProperty("Authorization") == null, "no bearer on authentication");
             check("identity".equals(getRequestProperty("Accept-Encoding")), "wire encoding");
@@ -146,6 +148,51 @@ public final class RememberedOnlineLoginTest {
         Rm64OnlineHttp client = new Rm64OnlineHttp(ROOT);
         response("/api/v1/meta", meta());
         client.meta();
+
+        test("optional IP observation timeout sends explicit null in login", () -> {
+            Response offline = new Response("/api/v2/auth/ip", "");
+            offline.connectionError = new java.net.SocketTimeoutException();
+            responses.add(offline);
+            response(ENTER_PATH, session().put("clientReportedIp", JSONObject.NULL));
+            client.enter("alice", PASSWORD, "12345", ID, installed());
+            check(new JSONObject(last.sent.toString("UTF-8")).get("clientReportedIp") == JSONObject.NULL,
+                    "missing observation must be a JSON null, not an omitted field");
+        });
+        test("optional IP upstream error on refresh still requires a matching echo", () -> {
+            error("/api/v2/auth/ip", 503, "temporarily_unavailable");
+            response(REFRESH_PATH, session().put("refreshToken", ROTATED_REFRESH).put("clientReportedIp", JSONObject.NULL));
+            client.refresh(REFRESH, ID, installed());
+            check(new JSONObject(last.sent.toString("UTF-8")).isNull("clientReportedIp"), "refresh sent null");
+            error("/api/v2/auth/ip", 502, "bad_gateway");
+            response(ENTER_PATH, session());
+            fails("invalid_session", () -> client.enter("alice", PASSWORD, "12345", ID, installed()));
+        });
+        test("IP observation cannot mask identity, TLS, admission or cancellation failures", () -> {
+            response("/api/v2/auth/ip", json("serverId", REENTERED_SESSION));
+            fails("server_identity_changed", () -> client.enter("alice", PASSWORD, "12345", ID, installed()));
+            error("/api/v2/auth/ip", 403, "app_certificate_mismatch");
+            fails("app_certificate_mismatch", () -> client.enter("alice", PASSWORD, "12345", ID, installed()));
+            Response tls = new Response("/api/v2/auth/ip", "");
+            tls.connectionError = new javax.net.ssl.SSLHandshakeException("secret");
+            responses.add(tls);
+            try {
+                client.enter("alice", PASSWORD, "12345", ID, installed());
+                throw new AssertionError("TLS error accepted");
+            } catch (javax.net.ssl.SSLHandshakeException expected) {
+                JSONObject problem = Rm64OnlineRequests.loginFailure("登录认证", expected);
+                check("tls_failed".equals(problem.getString("code")) && !problem.toString().contains("secret"), "TLS detail leaked");
+            }
+            ip();
+            fails("request_cancelled", () -> client.enter("alice", PASSWORD, "12345", ID, installed(), () -> false));
+        });
+        test("login feedback includes stage and sanitized error code", () -> {
+            JSONObject issue = Rm64OnlineRequests.loginFailure("登录认证", new Rm64OnlineHttp.Failure(409, "account_qq_mismatch"));
+            String message = issue.getString("message");
+            check(message.contains("409") && message.contains("登录认证") && message.contains("QQ")
+                    && message.contains("account_qq_mismatch"), "login error context");
+            check(!Rm64OnlineRequests.loginFailure("登录认证", new Rm64OnlineHttp.Failure(400, "secret=value"))
+                    .toString().contains("secret"), "untrusted code leaked");
+        });
 
         JSONObject original = stored(new Session(session(), "alice", PASSWORD, "12345"));
         check(PASSWORD.equals(original.getString("password")), "manual login records password in private native data");

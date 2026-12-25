@@ -65,15 +65,19 @@ public final class Rm64ClassicTouchTest {
         accept(touches, 1, 8, DOWN, 0, 9, DOWN, 0, 9, DOWN, end);
         accept(touches, 1 | endMask, 8, MOVE, end);
         accept(touches, 1 | endMask, 10, DOWN, end, 8, UP, 0); // same-lane sibling remains
-        accept(touches, 1, 10, MOVE, -1);
+        accept(touches, 1 | endMask, 10, MOVE, -1); // no lane sample keeps the last valid contact
         accept(touches, endMask, 10, MOVE, end, 9, UP, -1);
-        accept(touches, 0, 10, UP, 0);
+        accept(touches, 0, 10, UP, -1); // real release outside still ends the contact
         accept(touches, 0, 5, DOWN, 0, 5, MOVE, end, 5, UP, -1);
         accept(touches, 0, 6, DOWN, end, 0, CANCEL_ALL, -1, 6, MOVE, 1);
         accept(touches, endMask, 6, DOWN, end);
         touches.clear(); // pause, focus loss or release
         accept(touches, 0, 6, MOVE, 1, 6, UP, -1);
         accept(touches, 1 << 1, 6, DOWN, 1);
+        touches.retainResumeContact(6, MOVE, -1);
+        if (touches.heldMask() != (1 << 1)) throw new AssertionError("transient exit dropped regrip");
+        touches.retainResumeContact(6, UP, -1);
+        if (touches.heldMask() != 0) throw new AssertionError("release outside must cancel regrip");
     }
 
     private static void verifyOffscreenProjection() {

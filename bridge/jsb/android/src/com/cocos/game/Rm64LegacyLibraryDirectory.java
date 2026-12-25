@@ -7,21 +7,22 @@ import android.net.Uri;
 import android.provider.DocumentsContract;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 import static com.cocos.game.Rm64LegacyLibraryDatabase.require;
 
@@ -42,14 +43,18 @@ final class Rm64LegacyLibraryDirectory {
         Source child(String name, boolean fresh) throws IOException;
         boolean directory();
         InputStream open() throws IOException;
+        long size() throws IOException;
     }
 
     static String importTree(ContentResolver resolver, Uri tree, Path cache, Path target, Consumer<String> progress) throws IOException {
         String root = DocumentsContract.getTreeDocumentId(tree);
-        return importDirectory(new Document(resolver, tree, root, true), cache, target, progress);
+        return importDirectory(new Document(resolver, tree, root, true, -1), cache, target, progress);
     }
 
-    static String importDirectory(Source selected, Path cache, Path target, Consumer<String> progress) throws IOException {
+    static synchronized String importDirectory(Source selected, Path cache, Path target, Consumer<String> progress) throws IOException {
+        Path parent = target.getParent();
+        require(parent.toFile().getCanonicalFile().equals(parent.toAbsolutePath().toFile()), "RM64 存储路径包含链接");
+        Rm64LegacyImportStage.recover(cache, parent);
         require(!exists(target), "RM64 已有 v5 曲库，本次导入未修改现有歌曲、成绩或设置");
         Source library = selected;
         Source original = library.child(DATABASE, true);
@@ -61,44 +66,60 @@ final class Rm64LegacyLibraryDirectory {
         require(original != null && !original.directory(), "所选目录没有旧版 RM-library.sqlite，请选择 BlueCat3 或其中的旧曲库目录");
         requireOffline(library);
 
-        Files.createDirectories(target.getParent());
-        Path scratch = Files.createTempDirectory(cache, "bluecat-library-");
-        Path snapshot = scratch.resolve(DATABASE);
-        try {
+        Files.createDirectories(parent);
+        progress.accept("正在检查旧库快照空间");
+        long size = measure(original);
+        checkSpace(cache, size, "旧库快照");
+        try (Rm64LegacyImportStage task = Rm64LegacyImportStage.create(cache, parent)) {
+            progress.accept("正在复制旧库快照");
+            String sourceHash = transfer(original, task.snapshot, size).hex();
             progress.accept("正在校验并转换旧曲库");
-            String sourceHash = transfer(original, snapshot).hex();
-            Path stage = Files.createTempDirectory(target.getParent(), ".local-v5-import-");
-            try {
-                Rm64LibraryLocation.excludeFromMediaScan(stage.toFile());
-                File database = stage.resolve(DATABASE).toFile();
-                Rm64LegacyLibraryDatabase.convert(snapshot.toFile(), database);
-                String summary;
-                try (SQLiteDatabase db = Rm64LibrarySchema.open(stage.toFile(), false)) {
-                    Map<String, Media> inventory = inventory(db);
-                    int copied = 0, missing = 0;
-                    for (Map.Entry<String, Media> entry : inventory.entrySet()) {
-                        if ((copied + missing) % 16 == 0)
-                            progress.accept("正在校验并复制曲库文件 " + (copied + missing) + "/" + inventory.size());
-                        if (copyMedia(library, stage, entry.getKey(), entry.getValue())) copied++;
-                        else missing++;
-                    }
-                    summary = "BlueCat3 · " + count(db, "songs WHERE trashed=0") + " 首歌曲 · "
-                        + count(db, "runs") + " 条成绩 · " + count(db, "deletions") + " 条删除记录";
-                    if (missing > 0) summary += " · " + missing + " 个可选或历史文件未找到";
+            checkSpace(parent, size, "v5 数据库");
+            task.prepare();
+            Rm64LegacyLibraryDatabase.convert(task.snapshot.toFile(), task.stage.resolve(DATABASE).toFile());
+            String summary;
+            try (SQLiteDatabase db = Rm64LibrarySchema.open(task.stage.toFile(), false)) {
+                progress.accept("正在检查媒体文件和可用空间");
+                Map<String, Media> inventory = inventory(db);
+                int missing = planMedia(library, task.stage, inventory);
+                inventory.values().removeIf(media -> media.source == null);
+                task.recordMedia(inventory.keySet());
+                int copied = 0;
+                for (Map.Entry<String, Media> entry : inventory.entrySet()) {
+                    Media media = entry.getValue();
+                    if (copied % 16 == 0)
+                        progress.accept("正在校验并复制曲库文件 " + copied + "/" + inventory.size());
+                    copyMedia(task.stage, entry.getKey(), media);
+                    copied++;
                 }
-                progress.accept("正在核对源库并发布 v5");
-                requireOffline(library);
-                Source latest = library.child(DATABASE, true);
-                require(latest != null && sourceHash.equals(transfer(latest, null).hex()), "旧曲库在导入期间发生变化，请关闭旧版应用后重试");
-                requireOffline(library);
-                require(!exists(target), "RM64 已有 v5 曲库，本次导入未修改现有数据");
-                Files.move(stage, target);
-                return summary;
-            } finally {
-                if (exists(stage)) removeStage(stage);
+                summary = "BlueCat3 · " + count(db, "songs WHERE trashed=0") + " 首歌曲 · "
+                    + count(db, "runs") + " 条成绩 · " + count(db, "deletions") + " 条删除记录";
+                if (missing > 0) summary += " · " + missing + " 个可选或历史文件未找到";
             }
-        } finally {
-            removeStage(scratch);
+            progress.accept("正在核对源库并发布 v5");
+            requireOffline(library);
+            Source latest = library.child(DATABASE, true);
+            require(latest != null && sourceHash.equals(transfer(latest, null, -1).hex()), "旧曲库在导入期间发生变化，请关闭旧版应用后重试");
+            requireOffline(library);
+            require(!exists(target), "RM64 已有 v5 曲库，本次导入未修改现有数据");
+            Files.move(task.stage, target);
+            return summary;
+        }
+    }
+
+    private static long measure(Source entry) throws IOException {
+        long bytes = entry.size();
+        return bytes >= 0 ? bytes : transfer(entry, null, -1).bytes;
+    }
+
+    // Keep room for both games' SQLite journals and for allocation overhead.
+    private static void checkSpace(Path folder, long bytes, String phase) throws IOException {
+        long available = folder.toFile().getUsableSpace();
+        long mib = 1024 * 1024;
+        if (bytes > available - 32 * mib) {
+            long estimate = bytes / mib + (bytes % mib == 0 ? 0 : 1);
+            throw new IOException(phase + "空间不足，预计需要 " + estimate
+                + " MiB，当前可用 " + (available / mib) + " MiB，另需保留 32 MiB");
         }
     }
 
@@ -156,24 +177,41 @@ final class Rm64LegacyLibraryDirectory {
         }
     }
 
-    private static boolean copyMedia(Source library, Path stage, String path, Media media) throws IOException {
-        Source entry = library;
-        for (String part : path.split("/")) {
-            if (entry == null) break;
-            require(entry.directory(), "媒体父目录无效：" + path);
-            entry = entry.child(part, false);
+    private static int planMedia(Source library, Path stage, Map<String, Media> inventory) throws IOException {
+        int missing = 0;
+        long required = 0;
+        for (Map.Entry<String, Media> item : inventory.entrySet()) {
+            String path = item.getKey();
+            Media media = item.getValue();
+            Source entry = library;
+            for (String part : path.split("/")) {
+                if (entry == null) break;
+                require(entry.directory(), "媒体父目录无效：" + path);
+                entry = entry.child(part, false);
+            }
+            if (entry == null) {
+                require(!media.required, "缺少旧曲库的音轨或默认谱面：" + path);
+                missing++;
+                continue;
+            }
+            require(!entry.directory(), "媒体引用不是文件：" + path);
+            long size = measure(entry);
+            require(media.bytes < 0 || media.bytes == size, "媒体长度校验失败：" + path);
+            require(size <= Long.MAX_VALUE - required, "曲库媒体大小超出范围");
+            required += size;
+            media.bytes = size;
+            media.source = entry;
         }
-        if (entry == null) {
-            require(!media.required, "缺少旧曲库的音轨或默认谱面：" + path);
-            return false;
-        }
-        require(!entry.directory(), "媒体引用不是文件：" + path);
+        checkSpace(stage, required, "曲库媒体");
+        return missing;
+    }
+
+    private static void copyMedia(Path stage, String path, Media media) throws IOException {
         Path dest = stage.resolve(path);
+        require(dest.toFile().getCanonicalFile().equals(dest.toAbsolutePath().toFile()), "媒体暂存路径包含链接");
         Files.createDirectories(dest.getParent());
-        Copy copy = transfer(entry, dest);
-        require(media.bytes < 0 || copy.bytes == media.bytes, "媒体长度校验失败：" + path);
+        Copy copy = transfer(media.source, dest, media.bytes);
         require(media.sha == null || media.sha.equals(copy.hex()), "媒体 SHA-256 校验失败：" + path);
-        return true;
     }
 
     private static int count(SQLiteDatabase db, String table) {
@@ -185,31 +223,38 @@ final class Rm64LegacyLibraryDirectory {
 
     private static boolean exists(Path path) { return Files.exists(path, LinkOption.NOFOLLOW_LINKS); }
 
-    private static void removeStage(Path stage) throws IOException {
-        try (Stream<Path> paths = Files.walk(stage)) {
-            for (Path path : (Iterable<Path>) paths.sorted(Comparator.reverseOrder())::iterator) Files.delete(path);
-        }
-    }
-
-    private static Copy transfer(Source source, Path path) throws IOException {
+    private static Copy transfer(Source source, Path path, long expected) throws IOException {
         MessageDigest digest;
         try { digest = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException error) { throw new IllegalStateException(error); }
         long bytes = 0;
         try (InputStream input = source.open();
-             FileOutputStream output = path == null ? null : new FileOutputStream(path.toFile())) {
+             FileChannel channel = path == null ? null : FileChannel.open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+            OutputStream output = channel == null ? null : Channels.newOutputStream(channel);
+            long checked = 0;
             byte[] buffer = new byte[256 * 1024];
             for (int length; (length = input.read(buffer)) != -1;) {
-                if (output != null) output.write(buffer, 0, length);
+                if (output != null) {
+                    require(bytes <= expected - length, "复制时源文件长度发生变化：" + path.getFileName());
+                    if (bytes >= checked) {
+                        checkSpace(path.getParent(), expected - bytes, "复制文件");
+                        checked = bytes + 4 * 1024 * 1024;
+                    }
+                    output.write(buffer, 0, length);
+                }
                 digest.update(buffer, 0, length);
                 bytes += length;
             }
-            if (output != null) output.getFD().sync();
+            if (channel != null) {
+                require(bytes == expected, "复制时源文件长度发生变化：" + path.getFileName());
+                channel.force(true);
+            }
         }
         return new Copy(bytes, digest.digest());
     }
 
     private static final class Media {
+        Source source;
         String sha;
         long bytes = -1;
         boolean required;
@@ -231,19 +276,22 @@ final class Rm64LegacyLibraryDirectory {
         final Uri tree;
         final String id;
         final boolean directory;
+        final long bytes;
         Map<String, Document> children;
-        Document(ContentResolver resolver, Uri tree, String id, boolean directory) {
+        Document(ContentResolver resolver, Uri tree, String id, boolean directory, long bytes) {
+            this.bytes = bytes;
             this.resolver = resolver;
             this.tree = tree;
             this.id = id;
             this.directory = directory;
         }
+        public long size() { return bytes; }
         public boolean directory() { return directory; }
         public Source child(String name, boolean fresh) throws IOException {
             require(directory, "所选 BlueCat3 来源不是目录");
             if (children == null || fresh) {
                 String[] fields = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-                    DocumentsContract.Document.COLUMN_MIME_TYPE};
+                    DocumentsContract.Document.COLUMN_MIME_TYPE, DocumentsContract.Document.COLUMN_SIZE};
                 Uri uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id);
                 Map<String, Document> listed = new HashMap<>();
                 try (Cursor rows = resolver.query(uri, fields, null, null, null)) {
@@ -251,7 +299,7 @@ final class Rm64LegacyLibraryDirectory {
                     while (rows.moveToNext()) {
                         String childName = rows.getString(1);
                         Document child = new Document(resolver, tree, rows.getString(0),
-                            DocumentsContract.Document.MIME_TYPE_DIR.equals(rows.getString(2)));
+                            DocumentsContract.Document.MIME_TYPE_DIR.equals(rows.getString(2)), rows.isNull(3) ? -1 : rows.getLong(3));
                         require(listed.put(childName, child) == null, "所选目录存在同名文件：" + childName);
                     }
                 }

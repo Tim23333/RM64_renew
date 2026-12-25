@@ -47,6 +47,14 @@ abstract class Rm64ClassicState {
 
     static long nowUs() { return System.nanoTime() / 1000; }
 
+    // MotionEvent samples use uptime in milliseconds. Translate their age into
+    // the host clock without rewinding the last native frame or queued input.
+    final long sampleTimeUs(long eventMs, long uptimeMs, long receivedUs) {
+        long floor = input.isEmpty() ? core.optLong("hostUs") : input.get(input.size() - 1).at;
+        long sampled = receivedUs - Math.max(0, uptimeMs - eventMs) * 1000;
+        return Math.max(floor, sampled);
+    }
+
     final void startPlayback(int command) {
         state = "starting";
         try {
@@ -122,7 +130,7 @@ abstract class Rm64ClassicState {
         void accept(int id, int action, int lane) {
             switch (action) {
                 case DOWN: contacts.putIfAbsent(id, lane); break;
-                case MOVE: contacts.replace(id, lane); break;
+                case MOVE: if (lane >= 0) contacts.replace(id, lane); break;
                 case UP: contacts.remove(id); break;
                 case CANCEL_ALL: contacts.clear(); break;
             }
@@ -134,7 +142,7 @@ abstract class Rm64ClassicState {
         }
 
         void retainResumeContact(int id, int action, int lane) {
-            if (action == UP || (action == MOVE && contacts.getOrDefault(id, -1) != lane)) contacts.remove(id);
+            if (action == UP || (action == MOVE && lane >= 0 && contacts.getOrDefault(id, -1) != lane)) contacts.remove(id);
         }
 
         int[] resumeEdges() {

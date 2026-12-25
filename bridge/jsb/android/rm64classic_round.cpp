@@ -28,7 +28,7 @@
 // foldKeyLanes: static green keys for accepted nonterminal folds.
 // events: [sequence, chartUs, noteId, phase, rawGrade, secondaryGrade, finalGrade,
 //          rawDistanceMs, lane, contactId, segment, flags, carrierFlag,
-//          sourceStampUs, sourceOrdinal, consumedSkills]. Absent contact/source fields are -1;
+//          sourceStampUs, sourceOrdinal, consumedSkills, hitLane]. Absent contact/source fields are -1;
 // flags remain authoritative (a real source timestamp can be zero).
 // events are drained through the C cursor, committed only after NewStringUTF
 // succeeds. Snapshot command 0 drains events but never advances the timeline.
@@ -285,6 +285,18 @@ std::string packet(rm64_classic_session* handle, rm64_classic_status status, uin
             const auto& e = events[i];
             uint32_t skills = 0;
             checked("event skill mask", rm64_classic_get_event_skill_mask(handle, s.context, e.sequence, &skills), round);
+            // A linked terminal Slide scores on its carrier lane, but flashes at
+            // the MOVE destination. Read the mirrored chart by stable ID even
+            // when the note has left this frame's visible window.
+            int32_t hit_lane = e.lane;
+            if (e.phase == RM64_CLASSIC_EVENT_SLIDE && e.raw_grade >= 0 && e.raw_grade < 5) {
+                rm64_classic_note note{};
+                uint32_t count = 0;
+                checked("slide destination", rm64_classic_read_notes(handle, e.note_id, &note, 1, &count), round);
+                if (count != 1 || note.kind != RM64_CLASSIC_SLIDE)
+                    fail("slide note", RM64_CLASSIC_INTERNAL_ERROR, round);
+                hit_lane = note.slide_target;
+            }
             if (!first) out << ',';
             first = false;
             out << '[' << e.sequence << ',' << e.chart_us << ',' << e.note_id << ',' << e.phase
@@ -293,7 +305,7 @@ std::string packet(rm64_classic_session* handle, rm64_classic_status status, uin
                 << ((e.flags & RM64_CLASSIC_EVENT_HAS_CONTACT) ? static_cast<int64_t>(e.contact_id) : -1)
                 << ',' << e.segment << ',' << e.flags << ',' << e.carrier_flag << ','
                 << ((e.flags & RM64_CLASSIC_EVENT_HAS_SOURCE) ? e.source_stamp_us : -1)
-                << ',' << link(e.source_ordinal) << ',' << skills << ']';
+                << ',' << link(e.source_ordinal) << ',' << skills << ',' << hit_lane << ']';
         }
     }
     out << "],\"eventCursor\":" << cursor << ",\"latestEvent\":" << s.latest_event << '}';

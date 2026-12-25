@@ -125,6 +125,28 @@ public final class RuntimeHost {
       &&profile.getLong("pkPoints")==42,"header projects the actual v5 wallet");
   check(Arrays.equals(before,Files.readAllBytes(database)),"room header is read-only");
  }
+ static void standaloneSpeed()throws Exception {
+  File root=scenario();int opens=SQLiteDatabase.opens;
+  Rm64ClassicProbe.testingSpeed=true;
+  try {
+   Environment.allowed=false;Environment.forbidRoot=true;
+   Rm64ClassicLibrary.setClassicSpeed(2);
+   check(Rm64ClassicLibrary.classicSpeed()==2&&Rm64ClassicLibrary.readSettingsSnapshot().speed==2,"no permission: online preset used on entry");
+   Environment.allowed=true;Environment.forbidRoot=false;
+   check(Rm64ClassicLibrary.classicSpeed()==2,"missing database shares standalone speed");
+   Rm64ClassicLibrary.setClassicSpeed(3);
+   check(Rm64ClassicLibrary.classicSpeed()==3&&!root.exists()&&SQLiteDatabase.opens==opens,"preset never creates a library");
+   try{Rm64ClassicLibrary.setClassicSpeed(5);throw new AssertionError("invalid speed saved");}
+   catch(IllegalArgumentException expected){check(Rm64ClassicLibrary.classicSpeed()==3,"invalid preset leaves speed intact");}
+   try(SQLiteDatabase db=create(root,"SPEED")){check(Rm64ClassicLibrary.classicSpeed()==4,"mounted library owns default");}
+   Rm64ClassicLibrary.setClassicSpeed(1);
+   check(Rm64ClassicLibrary.readSettingsSnapshot().speed==1,"mounted library saves own preset");
+   Environment.allowed=false;Environment.forbidRoot=true;
+   check(Rm64ClassicLibrary.classicSpeed()==3,"standalone preset retained independently");
+   Environment.allowed=true;Environment.forbidRoot=false;
+   check(Rm64ClassicLibrary.classicSpeed()==1,"library preset restored");
+  } finally { Rm64ClassicProbe.testingSpeed=false; }
+ }
  static void atomicSettings()throws Exception {
   File root=scenario();try(SQLiteDatabase db=create(root,"A")) {
    db.execSQL("INSERT INTO settings(profile_id,scope,key,value,value_type) VALUES('shared','rm64.classic','unrelated',x'ff','blob')");
@@ -289,7 +311,7 @@ public final class RuntimeHost {
  }
  public static void main(String[] args)throws Exception {
   work=new File(args[0]).getCanonicalFile();Files.createDirectories(work.toPath());activity=new Activity();activity.files=new File(work,"private");activity.cache=new File(work,"cache");Files.createDirectories(activity.files.toPath());Files.createDirectories(activity.cache.toPath());activity.assets.root=new File(args[1]);GlobalObject.activity=activity;
-  noLibraryAndAuthorization();mediaMarkers();explicitRoot();headersAndErrors();roomHeaderProfile();atomicSettings();chartAndHistory();importAndMedia();
+  noLibraryAndAuthorization();mediaMarkers();explicitRoot();headersAndErrors();roomHeaderProfile();atomicSettings();chartAndHistory();importAndMedia();standaloneSpeed();
   for (int i=2;i<args.length;i++) {
    File root=new File(args[i]).getCanonicalFile();
    try (SQLiteDatabase db=Rm64LibrarySchema.open(root,false)) {

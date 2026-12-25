@@ -380,6 +380,12 @@ public final class Rm64Online {
         if (!"refreshing".equals(phase)) phase = session == null ? "guest" : "authenticated";
     }
 
+    // Bind the confirmation to the selected server and installed APK only. No account or session needed.
+    static synchronized Rm64DiagnosticUpload diagnosticTarget(Activity owner) throws IOException, JSONException {
+        if (activity != owner || !endpointReady || installed == null) throw new IOException("请先检查联网服务器设置");
+        return new Rm64DiagnosticUpload(origin, installed);
+    }
+
     @SuppressWarnings("deprecation")
     private static JSONObject identity(Activity owner)
             throws PackageManager.NameNotFoundException, NoSuchAlgorithmException, JSONException, IOException {
@@ -823,7 +829,7 @@ public final class Rm64Online {
                 if (e instanceof Rm64OnlineHttp.Failure && ((Rm64OnlineHttp.Failure) e).status == 401)
                     saveAccount(store, saved, "");
                 if (accountStore != store || epoch != expectedEpoch) return;
-                lastError = failure(e); phase = "expired";
+                lastError = Rm64OnlineRequests.loginFailure("恢复登录", e); phase = "expired";
                 broadcast();
             }
         }
@@ -933,6 +939,7 @@ public final class Rm64Online {
                 String u = username.getText().toString().trim(), p = password.getText().toString();
                 String q = qq.getText().toString().trim();
                 if (u.isEmpty() || p.isEmpty() || q.isEmpty()) { status.setText("请填写用户名、密码和 QQ 号"); return; }
+                if (!q.matches("[1-9][0-9]{4,19}")) { status.setText("QQ 号须为 5 至 20 位数字，首位不能为 0"); return; }
                 synchronized (Rm64Online.class) {
                     if (!live(t) || loginTicket != t || "signing-in".equals(phase)) return;
                     phase = "signing-in"; lastError = null; broadcast();
@@ -976,12 +983,18 @@ public final class Rm64Online {
             // A failed/cancelled sign-in must not replace the live transport's verified Meta.
             transport = new Rm64OnlineHttp(origin); install = installationId; identity = installed;
         }
+        String step = "服务器信息";
         try {
             Rm64OnlineHttp.Meta nextMeta = transport.meta();
             synchronized (Rm64Online.class) {
                 if (!live(t) || loginTicket != t) return;
             }
-            Session next = new Session(transport.enter(username, password, qq, install, identity), username, password, qq);
+            step = "登录认证";
+            JSONObject reply = transport.enter(username, password, qq, install, identity, () -> {
+                synchronized (Rm64Online.class) { return live(t) && loginTicket == t; }
+            });
+            step = "会话校验";
+            Session next = new Session(reply, username, password, qq);
             if (!next.server.equals(nextMeta.serverId)) throw new JSONException("server identity");
             synchronized (Rm64Online.class) {
                 if (!live(t) || loginTicket != t) return;
@@ -1002,7 +1015,8 @@ public final class Rm64Online {
         } catch (IOException | JSONException e) {
             synchronized (Rm64Online.class) {
                 if (!live(t) || loginTicket != t) return;
-                phase = session == null ? "guest" : "authenticated"; lastError = failure(e); broadcast();
+                phase = session == null ? "guest" : "authenticated";
+                lastError = Rm64OnlineRequests.loginFailure(step, e); broadcast();
                 final String message = lastError.optString("message");
                 UI.post(() -> {
                     synchronized (Rm64Online.class) {

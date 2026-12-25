@@ -1,4 +1,4 @@
-import { BlockInputEvents, Button, Color, Label, Mask, Node, ScrollView, Sprite, UITransform, Vec2 } from 'cc';
+import { _decorator, BlockInputEvents, Button, Color, EventTouch, Label, Mask, Node, ScrollView, Sprite, Touch, UITransform, Vec2 } from 'cc';
 import type { Viewport } from '../../shell/ShellLayout';
 import { OriginalPage } from '../OriginalPage';
 import type { RectData } from '../OriginalPage';
@@ -13,6 +13,27 @@ type Skill = NonNullable<Role['skills']>[number];
 
 function inside(width: number, height: number, [x, y, w, h]: RectData): RectData {
     return [480 - width / 2 + x, 320 - height / 2 + y, w, h];
+}
+
+// Cocos normally cancels a card after seven UI units in any direction.
+// Wait for a deliberate horizontal drag, while tolerating more vertical drift.
+// Once a drag starts, ScrollView owns cancellation, inertia and snapping.
+@_decorator.ccclass('ClassicRoleScroll')
+class ClassicRoleScroll extends ScrollView {
+    protected override _onTouchMoved(event: EventTouch, captureListeners?: Node[]): void {
+        if (!this._touchMoved && event.touch) {
+            const start = event.touch.getUIStartLocation();
+            const point = event.touch.getUILocation();
+            if (Math.abs(point.x - start.x) <= 12 && Math.abs(point.y - start.y) <= 18) return;
+        }
+        super._onTouchMoved(event, captureListeners);
+    }
+
+    protected override _handleReleaseLogic(touch: Touch): void {
+        // ScrollView otherwise includes the final UP delta in its fling velocity.
+        if (this._touchMoved || this.isScrolling()) super._handleReleaseLogic(touch);
+        else this._onScrollBarTouchEnded();
+    }
 }
 
 export class ClassicRoleView {
@@ -195,7 +216,7 @@ export class ClassicRoleView {
         const cardW = width / VISIBLE_CARDS, extra = cardW - sourceWidth;
         const list = art.box(stage, listName, bounds);
         list.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-        const scroll = list.addComponent(ScrollView);
+        const scroll = list.addComponent(ClassicRoleScroll);
         scroll.vertical = false;
         scroll.elastic = false;
         const contentWidth = Math.max(width, state.roles.length * cardW);

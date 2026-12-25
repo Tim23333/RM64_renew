@@ -1,0 +1,141 @@
+{
+  "__version__": "1.0.12",
+  "modules": {
+    "configs": {
+      "defaultConfig": {
+        "name": "Default Config",
+        "cache": {
+          "2d": {
+            "_value": true
+          },
+          "3d": {
+            "_value": true
+          },
+          "affine-transform": {
+            "_value": true
+          },
+          "animation": {
+            "_value": true
+          },
+          "audio": {
+            "_value": true
+          },
+          "base": {
+            "_value": true
+          },
+          "dragon-bones": {
+            "_value": true
+          },
+          "graphics": {
+            "_value": true
+          },
+          "intersection-2d": {
+            "_value": true
+          },
+          "light-probe": {
+            "_value": true
+          },
+          "marionette": {
+            "_value": true
+          },
+          "mask": {
+            "_value": true
+          },
+          "particle": {
+            "_value": true
+          },
+          "particle-2d": {
+            "_value": true
+          },
+          "primitive": {
+            "_value": true
+          },
+          "profiler": {
+            "_value": true
+          },
+          "rich-text": {
+            "_value": true
+          },
+          "skeletal-animation": {
+            "_value": true
+          },
+          "terrain": {
+            "_value": true
+          },
+          "tiled-map": {
+            "_value": true
+          },
+          "tween": {
+            "_value": true
+          },
+          "ui": {
+            "_value": true
+          },
+          "ui-skew": {
+            "_value": true
+          },
+          "video": {
+            "_value": true
+          },
+          "websocket": {
+            "_value": true
+          },
+          "webview": {
+            "_value": true
+          },
+          "physics": {
+            "_value": false,
+            "_option": "physics-ammo"
+          },
+          "physics-2d": {
+            "_value": false,
+            "_option": "physics-2d-box2d"
+          },
+          "spine": {
+            "_value": true,
+            "_option": "spine-3.8"
+          },
+          "render-pipeline": {
+            "_option": "custom-pipeline"
+          }
+        },
+        "includeModules": [
+          "2d",
+          "3d",
+          "affine-transform",
+          "animation",
+          "audio",
+          "base",
+          "custom-pipeline",
+          "dragon-bones",
+          "graphics",
+          "intersection-2d",
+          "light-probe",
+          "marionette",
+          "mask",
+          "particle",
+          "particle-2d",
+          "primitive",
+          "profiler",
+          "rich-text",
+          "skeletal-animation",
+          "spine-3.8",
+          "terrain",
+          "tiled-map",
+          "tween",
+          "ui",
+          "ui-skew",
+          "video",
+          "websocket",
+          "webview"
+        ],
+        "noDeprecatedFeatures": {
+          "value": false,
+          "version": ""
+        },
+        "flags": {}
+      }
+    },
+    "globalConfigKey": "defaultConfig"
+  }
+}
