@@ -22,16 +22,18 @@ TimingGrade classify_classic_window(ChartTime note_us, ChartTime observed_us, in
 ChartTime classic_hold_step(const ChartData& chart, ChartTime note_us) noexcept {
     const auto& tempos = chart.tempos();
     // 0x25FB88 scans file order and uses the row before the first strictly later one.
-    const auto next = std::find_if(tempos.begin(), tempos.end(),
-        [note_us](const TempoPoint& point) { return point.time_us > note_us; });
+    // Keep that exact order for legacy unsorted tables. Equal ticks use the last row.
+    const auto next = chart.tempos_ordered()
+        ? std::upper_bound(tempos.begin(), tempos.end(), note_us,
+                           [](ChartTime t, const TempoPoint& point) { return t < point.time_us; })
+        : std::find_if(tempos.begin(), tempos.end(),
+                       [note_us](const TempoPoint& point) { return point.time_us > note_us; });
     // Some charts omit a closing tempo marker. Extend only a chronological
     // table, within the 10 s action horizon accepted by the legacy catalog.
     if (next == tempos.end()) {
         constexpr ChartTime max_gap_us = 10000000;
         if (tempos.empty() || note_us > chart.duration_us() || note_us - tempos.back().time_us > max_gap_us ||
-            !std::is_sorted(tempos.begin(), tempos.end(), [](const auto& a, const auto& b) {
-                return a.time_us < b.time_us;
-            })) return 0;
+            !chart.tempos_ordered()) return 0;
     }
     // Some authored charts start a Hold just before their first tempo marker.
     // Extend the declared opening tempo back to those notes, without changing their time.

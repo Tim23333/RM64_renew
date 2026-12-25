@@ -274,7 +274,7 @@ public final class Rm64ConfigurationDiagnostics {
             message = completed;
             error = failure;
         }
-        Rm64ConfigurationTools.notifyChanged();
+        Rm64ConfigurationEvents.changed();
     }
 
     private static JSONObject receipt(String message) throws Exception {

@@ -1,10 +1,10 @@
+import type { AndroidCall } from './android-call';
 import type { ConfigurationPage } from './configuration-route';
 
 export const CONFIGURATION_REPLY = 'RM64_CONFIGURATION_REPLY';
 export const CONFIGURATION_CHANGED = 'RM64_CONFIGURATION_CHANGED';
 
 type Payload = Record<string, unknown>;
-type Call = (owner: string, method: string, signature: string, ...args: string[]) => unknown;
 type Events = {
     addNativeEventListener(event: string, handler: (payload: string) => void): void;
     removeNativeEventListener(event: string, handler: (payload: string) => void): void;
@@ -28,7 +28,7 @@ export class NativeConfigurationToolPort implements ConfigurationToolPort {
         else request.resolve(reply.data);
     };
 
-    constructor(private readonly call: Call, private readonly events: Events, private readonly onChanged: (section: string) => void) {
+    constructor(private readonly call: AndroidCall, private readonly events: Events, private readonly onChanged: (section: string) => void) {
         events.addNativeEventListener(CONFIGURATION_REPLY, this.onReply);
         events.addNativeEventListener(CONFIGURATION_CHANGED, this.onChanged);
     }
@@ -99,7 +99,7 @@ export class ConfigurationTools {
     readonly memberEdits = new Map<string, boolean>();
     diagnostics?: Diagnostics;
     apply?: ApplyStatus;
-    rateDraft?: number;
+    rateDraft?: string;
     scan?: ScanReport;
     songVerification?: readonly string[];
     confirmation?: { title: string; text: string; accept: () => void };
@@ -123,7 +123,7 @@ export class ConfigurationTools {
     async readProfile(): Promise<void> {
         const id = ++this.profileRequest;
         try {
-            const profile = await this.port.request<PlayerProfile>('profile.get');
+            const { profile } = await this.port.request<{ profile?: PlayerProfile }>('profile.preview');
             if (id !== this.profileRequest) return;
             this.profile = profile;
         } catch {
@@ -171,10 +171,13 @@ export class ConfigurationTools {
     applyRate(restart: boolean, saveOther: () => string | undefined): void {
         if (this.busy) return;
         void this.perform(async () => {
+            if (this.rateDraft === undefined) return;
+            const rate = Number(this.rateDraft);
+            if (!/^[0-9]+$/.test(this.rateDraft) || rate > 2147483647)
+                throw new Error('请输入正整数帧率，或填 0 使用屏幕最高刷新率');
             const error = saveOther();
             if (error) throw new Error(error);
-            if (this.rateDraft === undefined) return;
-            const applied = await this.port.request<ApplyStatus>('apply.save', { rate: this.rateDraft });
+            const applied = await this.port.request<ApplyStatus>('apply.save', { rate });
             this.apply = applied;
             this.message = '设置已保存';
             if (restart) {
@@ -311,7 +314,7 @@ export class ConfigurationTools {
             this.diagnostics = await this.port.request<Diagnostics>('system.get');
         } else if (this.page === 'apply') {
             this.apply = await this.port.request<ApplyStatus>('apply.get');
-            this.rateDraft ??= this.apply.preference;
+            this.rateDraft ??= String(this.apply.preference);
         }
     }
 }

@@ -66,16 +66,12 @@ public final class Rm64MenuAudio {
     public static String onWindowFocusChanged(boolean value) {
         return call(() -> { focused = value; reconcile(); return snapshot(); });
     }
-    public static String claimGameplay(String owner, long roundId) {
-        return claimGameplay(owner, roundId, false);
-    }
-    public static String claimGameplay(String owner, long roundId, boolean playStartCue) {
-        Rm64GameplayOwner.Mode mode = gameplayMode(owner, roundId);
+    static String claimGameplay(Rm64GameplayOwner.Lease lease, boolean playStartCue) {
         return call(() -> {
             if (GAMEPLAY.active() != null) throw new IllegalStateException("当前演奏会话尚未关闭");
             boolean allowed = playStartCue && controller != null && controller.audible() && controller.effectsEnabled;
             if (controller != null) controller.retireForGameplay(resumed, focused, musicEnabled, effectsEnabled);
-            GAMEPLAY.claim(mode, roundId);
+            GAMEPLAY.claim(lease);
             boolean played = false;
             if (allowed) {
                 try { backend.playCue(3, false); controller.cueError = null; played = true; }
@@ -84,8 +80,7 @@ public final class Rm64MenuAudio {
             return json().put("startCuePlayed", played).toString();
         });
     }
-    public static String releaseGameplay(String owner, long roundId) {
-        Rm64GameplayOwner.Mode mode = gameplayMode(owner, roundId);
+    static String releaseGameplay(Rm64GameplayOwner.Mode mode, long roundId) {
         return call(() -> {
             GAMEPLAY.release(mode, roundId);
             reconcile(); return snapshot();
@@ -123,13 +118,6 @@ public final class Rm64MenuAudio {
         });
     }
 
-    private static Rm64GameplayOwner.Mode gameplayMode(String owner, long id) {
-        if (id > 0) {
-            if ("classic".equals(owner)) return Rm64GameplayOwner.Mode.CLASSIC;
-            if ("papa".equals(owner)) return Rm64GameplayOwner.Mode.PAPA;
-        }
-        throw new IllegalArgumentException("Invalid gameplay owner/id");
-    }
     private static void reconcile() {
         if (controller != null) controller.sync(menuWanted && GAMEPLAY.active() == null, resumed, focused, musicEnabled, effectsEnabled);
     }

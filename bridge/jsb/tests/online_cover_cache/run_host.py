@@ -15,7 +15,7 @@ root=Path(__file__).resolve().parents[4]
 work=root/'work/p1-cover-cache'
 work.mkdir(parents=True,exist_ok=True)
 src=root/'bridge/jsb/android/src/com/cocos/game'
-production=[src/n for n in ['Rm64OnlineHttp.java','Rm64PkRead.java','Rm64OnlineCoverCache.java','Rm64OnlinePlayManifest.java','Rm64OnlineResultOutbox.java']]
+production=[src/n for n in ['Rm64ClassicProbe.java','Rm64OnlineHttp.java','Rm64PkRead.java','Rm64OnlineCoverCache.java','Rm64OnlinePlayManifest.java','Rm64OnlineResultOutbox.java']]
 fixture=Path(__file__).with_name('CoverCacheHost.java')
 contract=json.loads(Path(__file__).with_name('retained-http.json').read_text(encoding='utf-8'))
 baseline=contract['baseCommit']

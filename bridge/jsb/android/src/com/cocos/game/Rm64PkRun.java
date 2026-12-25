@@ -30,7 +30,7 @@ final class Rm64PkRun {
     private static final Set<String> LIVE = new HashSet<>();
     private static final String MATCH = "/api/v2/pk/matches/";
 
-    final Rm64Online.PlayAccess online;
+    final Rm64PkAccess online;
     final Rm64OnlinePlayManifest.Selection selection;
     final String matchId, runId, playerId, opponentId, contentSha256, title, artist;
     private final String path, key;
@@ -48,11 +48,11 @@ final class Rm64PkRun {
     private volatile JSONObject opponent;
     private long checkpointVersion = -1;
 
-    Rm64PkRun(Rm64Online.PlayAccess online, JSONObject match, JSONObject ownWallet) throws IOException, JSONException {
+    Rm64PkRun(Rm64PkAccess online, JSONObject match, JSONObject ownWallet) throws IOException, JSONException {
         this(online, match, ownWallet, 0, 0);
     }
 
-    Rm64PkRun(Rm64Online.PlayAccess online, JSONObject match, JSONObject ownWallet, int roleId, int roleLevel)
+    Rm64PkRun(Rm64PkAccess online, JSONObject match, JSONObject ownWallet, int roleId, int roleLevel)
             throws IOException, JSONException {
         this.online = online;
         final String mode = match.getString("modeId");
@@ -303,7 +303,7 @@ final class Rm64PkRun {
         });
     }
 
-    static void recover(Rm64Online.PlayAccess online) {
+    static void recover(Rm64PkAccess online) {
         JOURNAL.execute(() -> {
             SharedPreferences store = store(online.context);
             String prefix = ownerPrefix(online);
@@ -326,7 +326,7 @@ final class Rm64PkRun {
         return failure instanceof IOException;
     }
 
-    private static void recoverStopped(Rm64Online.PlayAccess online, SharedPreferences store, String key)
+    private static void recoverStopped(Rm64PkAccess online, SharedPreferences store, String key)
             throws IOException, JSONException {
         synchronized (Rm64PkRun.class) {
             if (LIVE.contains(key)) return;
@@ -347,7 +347,7 @@ final class Rm64PkRun {
         }
     }
 
-    private static void flush(Rm64Online.PlayAccess online, SharedPreferences store, String key, String matchId)
+    private static void flush(Rm64PkAccess online, SharedPreferences store, String key, String matchId)
             throws IOException, JSONException {
         while (true) {
             JSONArray queue = journal(store, key).getJSONArray("pending");
@@ -390,7 +390,7 @@ final class Rm64PkRun {
         }
     }
 
-    static void acknowledgeMatch(Rm64Online.PlayAccess online, String matchId) {
+    static void acknowledgeMatch(Rm64PkAccess online, String matchId) {
         JOURNAL.execute(() -> {
             SharedPreferences store = store(online.context);
             String key = ownerPrefix(online) + matchId;
@@ -418,13 +418,13 @@ final class Rm64PkRun {
         return reply.optString("state").matches("completed|cancelled|no_contest|timeout");
     }
 
-    private static void over(Rm64Online.PlayAccess online, String path, JSONObject match, JSONObject terminalBody)
+    private static void over(Rm64PkAccess online, String path, JSONObject match, JSONObject terminalBody)
             throws IOException, JSONException {
         if (!match.getJSONObject("nativeOwner").optBoolean("overAcknowledged")) {
             raw(online, "POST", path + "/over", new JSONObject().put("wallet", terminalBody.getJSONObject("wallet"))
                     .put("idempotencyKey", terminalBody.getString("runId") + "/over").toString());
         }
-        Rm64Online.reconcilePkWallet(online);
+        online.reconcilePkWallet();
     }
 
     private static boolean received(JSONObject snapshot, String user, JSONObject body) throws JSONException, IOException {
@@ -445,13 +445,13 @@ final class Rm64PkRun {
         return raw(online, method, path, body == null ? null : body.toString());
     }
 
-    private static JSONObject raw(Rm64Online.PlayAccess online, String method, String path, String body)
+    private static JSONObject raw(Rm64PkAccess online, String method, String path, String body)
             throws IOException, JSONException {
         return online.transport.pkBytes(method, path, body, online.access(), online.capabilities);
     }
 
     private static SharedPreferences store(Context context) { return context.getSharedPreferences("rm64-pk-journal", Context.MODE_PRIVATE); }
-    private static String ownerPrefix(Rm64Online.PlayAccess online) { return online.server + "/" + online.user + "/" + online.installationId + "/"; }
+    private static String ownerPrefix(Rm64PkAccess online) { return online.server + "/" + online.user + "/" + online.installationId + "/"; }
     private static JSONObject journal(SharedPreferences store, String key) throws JSONException {
         return new JSONObject(store.getString(key, "{}"));
     }

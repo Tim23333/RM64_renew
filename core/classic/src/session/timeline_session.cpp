@@ -1,10 +1,26 @@
 #include "rm64/classic/timeline_session.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
+#include <cmath>
 #include <limits>
 
 namespace rm64::classic {
+
+int preset_travel_us(int preset) noexcept {
+    constexpr std::array<int, 4> durations{2200000, 1450000, 900000, 700000};
+    if (preset < 1 || preset > static_cast<int>(durations.size())) return 0;
+    return durations[preset - 1];
+}
+
+int custom_travel_us(float speed) noexcept {
+    if (!(speed >= 0.5f && speed <= 10.0f)) return 0;
+    // The original settings round to single-precision milliseconds first.
+    const auto ms = static_cast<float>(2500.0 / speed);
+    return static_cast<int>(std::lround(static_cast<double>(ms) * 1000.0));
+}
+
 namespace {
 
 // K02's 1x reference cadence. The host may call advance at any cadence.

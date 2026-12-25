@@ -2,20 +2,42 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { ConfigurationRoute } from '../assets/scripts/pages/configuration-route.ts';
+import { libraryPort } from '../assets/scripts/pages/platform-port.ts';
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const hash = value => createHash('sha256').update(value).digest('hex');
 
-test('configuration exposes the current library and canonical import only', () => {
-    const launch = source('../assets/scripts/LaunchSmoke.ts');
-    const begin = launch.indexOf('        if (!this.configuration) this.configuration = new ConfigurationRoute');
-    const end = launch.indexOf('        this.onlineRoute?.setAccountSettings(true);', begin);
-    assert.ok(begin > 0 && end > begin);
-    const port = launch.slice(begin, end);
-    assert.match(port, /'summary', '\(\)Ljava\/lang\/String;'/);
-    assert.match(port, /'pick', '\(\)V'/);
-    assert.match(port, /'authorizeDefaultStorage', '\(\)V'/);
-    assert.doesNotMatch(port, /migrateLegacy|selectShared/);
+test('configuration uses the current library and canonical import operations only', () => {
+    const calls = [];
+    const overview = 'com/cocos/game/Rm64LibraryOverview';
+    const importer = 'com/cocos/game/Rm64LibraryImport';
+    let picks = 0;
+    const port = libraryPort((owner, method, signature) => {
+        calls.push([owner, method, signature]);
+        if (method === 'summary') return JSON.stringify({ status: 'ready', path: 'library', songs: 3 });
+        if (method === 'status') return 'ready\n导入完成';
+    }, () => picks++);
+    const route = new ConfigurationRoute(undefined, port);
+    route.open('library');
+    assert.equal(route.overview.value.songs, 3);
+    route.authorizeStorage();
+    route.pick();
+    route.pick(true);
+    assert.equal(picks, 1);
+    const { state, detail } = port.status();
+    route.acceptImport(state, detail);
+    assert.equal(route.importMessage, '导入完成');
+    route.pick(true);
+    assert.equal(picks, 2);
+    assert.deepEqual(calls, [
+        [overview, 'summary', '()Ljava/lang/String;'],
+        [overview, 'authorizeDefaultStorage', '()V'],
+        [importer, 'pick', '()V'],
+        [importer, 'status', '()Ljava/lang/String;'],
+        [overview, 'summary', '()Ljava/lang/String;'],
+        [importer, 'pickDirectory', '()V'],
+    ]);
 });
 
 test('PaPa removes only the obsolete draw export and retains the original presentation serializer', () => {

@@ -60,6 +60,31 @@ test('a failed classification transaction keeps the draft; a real saved reply re
     assert.equal(catalogChanges, 1);
 });
 
+test('frame target accepts automatic and custom values without preset rounding', async () => {
+    const saved = [];
+    const tools = new ConfigurationTools({ request: async (action, args) => {
+        if (action === 'apply.get') return { preference: 144 };
+        assert.equal(action, 'apply.save');
+        saved.push(args.rate);
+        return { preference: args.rate };
+    } }, () => {}, () => {});
+    tools.select('apply');
+    await pause(tools);
+    assert.equal(tools.rateDraft, '144');
+    for (const value of ['0', '137', '240', '360']) {
+        tools.rateDraft = value;
+        tools.applyRate(false, () => undefined);
+        await pause(tools);
+    }
+    for (const value of ['', '-1', '1.5', '1e3', '2147483648']) {
+        tools.rateDraft = value;
+        tools.applyRate(false, () => assert.fail('invalid rate must not save other preferences'));
+        await pause(tools);
+        assert.match(tools.error, /帧率/);
+    }
+    assert.deepEqual(saved, [0, 137, 240, 360]);
+});
+
 test('scope confirmation can be canceled and restart is requested only after successful writes', async () => {
     const calls = [];
     const tools = new ConfigurationTools({ request: async (action, args) => {
@@ -70,7 +95,7 @@ test('scope confirmation can be canceled and restart is requested only after suc
     } }, () => {}, () => {});
     tools.select('apply');
     await pause(tools);
-    tools.rateDraft = 165;
+    tools.rateDraft = '200';
     const accept = () => tools.applyRate(true, () => undefined);
     tools.ask('restart', 'saved', accept);
     assert.equal(tools.leaveDetail(), true);
@@ -79,7 +104,7 @@ test('scope confirmation can be canceled and restart is requested only after suc
     tools.confirm();
     await pause(tools);
     assert.deepEqual(calls.slice(1).map(entry => entry[0]), ['apply.save', 'apply.restart']);
-    assert.equal(tools.apply.preference, 165);
+    assert.equal(tools.apply.preference, 200);
     assert.equal(tools.error, 'restart blocked');
     tools.applyRate(true, () => 'invalid speed');
     await pause(tools);
@@ -110,4 +135,36 @@ test('reflection correlates concurrent requests and ignores disposed or obsolete
     bridge.dispose();
     await assert.rejects(late, /已关闭/);
     assert.equal(handlers.size, 0);
+});
+
+test('lobby accepts an empty profile preview before import and re-reads it after import', async () => {
+    let profile;
+    const tools = new ConfigurationTools({ request: async op => {
+        assert.equal(op, 'profile.preview');
+        return profile ? { profile } : {};
+    } }, () => {}, () => {});
+    await tools.readProfile();
+    assert.equal(tools.profile, undefined);
+    profile = { nickname: '本机玩家', revision: 1 };
+    await tools.readProfile();
+    assert.equal(tools.profile, profile);
+    profile = undefined;
+    await tools.readProfile();
+    assert.equal(tools.profile, undefined);
+});
+
+test('opening player settings still surfaces a real profile read error and rejects a stale preview', async () => {
+    const preview = Promise.withResolvers();
+    const tools = new ConfigurationTools({ request: async op => {
+        if (op === 'profile.preview') return preview.promise;
+        assert.equal(op, 'profile.get');
+        throw new Error('曲库损坏');
+    } }, () => {}, () => {});
+    const reading = tools.readProfile();
+    tools.select('profile');
+    await pause(tools);
+    preview.resolve({ profile: { nickname: '过期', revision: 1 } });
+    await reading;
+    assert.equal(tools.error, '曲库损坏');
+    assert.equal(tools.profile, undefined);
 });

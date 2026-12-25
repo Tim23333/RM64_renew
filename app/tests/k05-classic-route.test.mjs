@@ -849,3 +849,22 @@ test('详情读取真实历史，错误留在历史页，返回保留曲谱与�
     assert.equal(bad.page, 'detail');
     assert.equal(bad.selectedSongId, chart.song);
 });
+
+test('按本地谱面 ID 定位选曲页和难度，保留详情与返回路径', () => {
+    const rows = Array.from({length: 106}, (_, i) => ({...chart, id: 'id-' + i, song: 'song-' + i, difficulty: 3}));
+    const route = new ClassicRoute(4, {
+        catalog: () => rows, detail: id => rows.find(row => row.id === id), classicOptions: () => baseOptions,
+    });
+    route.load();
+    route.setFilters({filters:[{id:'first', title:'first', songIds:['song-0']}]});
+    route.setFilter('first');
+    assert.equal(route.selectById('missing'),false);
+    assert.equal(route.filterId,'first');
+    assert.equal(route.selectById('id-104'),true);
+    assert.deepEqual([route.page,route.detail.id,route.difficulty,route.filterId], ['detail','id-104',3,'all']);
+    assert.equal(route.selectById('id-4'),false);
+    route.back();
+    assert.deepEqual([route.page,route.listPage,route.listScroll],['catalog',1,330]);
+    assert.equal(route.selectById('id-4'),true);
+    assert.equal(route.detail.id,'id-4');
+});

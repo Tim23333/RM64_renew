@@ -7,6 +7,11 @@
 
 namespace rm64::classic {
 
+// Scroll duration affects the visible chart window, independently of playback rate.
+// Zero denotes an invalid setting and must not be used as a duration.
+[[nodiscard]] int preset_travel_us(int preset) noexcept;
+[[nodiscard]] int custom_travel_us(float speed) noexcept;
+
 // Numerator over 2. Direction is represented by the session phase.
 enum class PlaybackRate : std::uint32_t { half = 1, normal = 2, double_speed = 4 };
 

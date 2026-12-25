@@ -93,7 +93,7 @@ public:
     [[nodiscard]] const SuperTimeState& super_time() const noexcept { return super_time_.state(); }
     [[nodiscard]] bool super_time_ready() const noexcept { return super_time_.ready(); }
     [[nodiscard]] bool request_super_time() noexcept { return super_time_.request_manual(); }
-    [[nodiscard]] std::uint32_t quota() const noexcept { return quota_; }
+    [[nodiscard]] std::uint32_t quota() const noexcept { return chart_scoring_.quota; }
 
 private:
     friend class Session;
@@ -142,7 +142,7 @@ private:
     ChartTime hold_offset_us_;
     ChartTime judge_offset_us_ = 0;
     RoleRules role_;
-    std::uint32_t quota_;
+    ChartScoring chart_scoring_;
     SuperTime super_time_;
     Scoring scoring_;
     LocalItemUses items_;
@@ -154,7 +154,6 @@ private:
     std::vector<bool> hidden_fold_prefix_;
     std::vector<bool> gray_notes_;
     std::vector<NoteId> gray_on_next_frame_;
-    std::vector<ChartTime> hold_steps_;
     std::array<std::vector<NoteId>, 6> candidates_;
     std::array<std::size_t, 6> candidate_cursors_{};
     std::vector<Touch> touches_;

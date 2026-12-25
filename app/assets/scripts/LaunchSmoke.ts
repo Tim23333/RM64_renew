@@ -3,8 +3,13 @@ import {
     _decorator, Camera, Canvas, Color, Component, director, Director, EventKeyboard, game, Game, input, Input,
     isValid, KeyCode, Layers, native, Node, profiler, ResolutionPolicy, screen, sys, UITransform, view,
 } from 'cc';
-import { NATIVE } from 'cc/env';
+import { DEBUG, NATIVE } from 'cc/env';
+import { papaPort } from './pages/papa-port';
+import { registerGameApi } from './pages/game-api';
+import type { ChartSelection, SceneState } from './pages/game-api';
 import { PapaVerification } from './PapaVerification';
+import { callAndroid } from './pages/android-call';
+import { libraryPort, platformPort } from './pages/platform-port';
 import { classicRoundPort } from './pages/round-session';
 import type { ClassicPanelSettings, ClassicRolePreferences, ClassicRoundPort, ClassicSpeed, EntryRole, OnlineClassicEntry } from './pages/round-session';
 import { ClassicRoute } from './pages/classic-route';
@@ -26,7 +31,7 @@ import { PkRoute } from './pages/pk-route';
 import type { PkMatch } from './pages/pk-port';
 import { PkView } from './pages/pk-view';
 import { ConfigurationRoute } from './pages/configuration-route';
-import type { ConfigurationPage, LibraryOverview } from './pages/configuration-route';
+import type { ConfigurationPage } from './pages/configuration-route';
 import { ConfigurationAvatar, ConfigurationView } from './pages/configuration-view';
 import { ConfigurationTools, NativeConfigurationToolPort } from './pages/configuration-tools';
 import { ConfigurationArt } from './pages/configuration-art';
@@ -40,7 +45,7 @@ const { ccclass } = _decorator;
 const android = NATIVE && sys.os === sys.OS.ANDROID;
 const platformBack = 'RM64_PLATFORM_BACK';
 const platformFocusLost = 'RM64_PLATFORM_FOCUS_LOST';
-const library = 'com/cocos/game/Rm64LibraryImport';
+const platform = platformPort(callAndroid);
 const classicKeys: Partial<Record<Action, ClassicKeys>> = { 'classic-4': 4, 'classic-5': 5, 'classic-6': 6 };
 const nextPkSpeed = { 1: 2, 2: 3, 3: 4, 4: 1 } as const;
 
@@ -75,6 +80,7 @@ export class LaunchSmoke extends Component {
     private bootAssets: 'pending' | 'loading' | 'ready' = 'pending';
     private bootScheduled = false;
     private importCheckMs?: number;
+    private readonly library = libraryPort(android ? callAndroid : undefined, () => { this.importCheckMs = 0; });
     private port?: ClassicRoundPort;
     private readonly roundOwner = new RoundOwner<ClassicRoute, PapaVerification, OnlineClassicEntry>();
     private get route(): ClassicRoute | undefined { return this.roundOwner.route; }
@@ -99,6 +105,7 @@ export class LaunchSmoke extends Component {
     private configurationArt?: ConfigurationArt;
     private configurationPreview = false;
     private foreground = true;
+    private closeGameApi?: () => void;
     private readonly onPlatformBack = (): void => this.back();
     private readonly onPlatformFocusLost = (): void => {
         this.route?.cancelResumeCountdown();
@@ -122,10 +129,7 @@ export class LaunchSmoke extends Component {
 
     start(): void {
         profiler.hideStats();
-        if (android) {
-            const fps = native.reflection.callStaticMethod('com/cocos/game/Rm64DisplayRate', 'targetFps', '()I') as number;
-            game.frameRate = fps;
-        }
+        if (android) game.frameRate = platform.targetFps();
         this.canvas = new Node('Rm64ProductCanvas');
         this.canvas.layer = Layers.Enum.UI_2D;
         this.node.addChild(this.canvas);
@@ -160,8 +164,7 @@ export class LaunchSmoke extends Component {
                 return name ? { name, avatarPath: profile?.avatarPath } : undefined;
             },
             (node, path) => this.configurationAvatar.paint(node, path),
-            android ? text => { native.reflection.callStaticMethod('com/cocos/game/Rm64ClassicRound',
-                'shareResult', '(Ljava/lang/String;)V', text); } : undefined);
+            android ? platform.shareResult : undefined);
         input.on(Input.EventType.KEY_UP, this.keyUp, this);
         if (android) {
             native.jsbBridgeWrapper.addNativeEventListener(platformBack, this.onPlatformBack);
@@ -171,6 +174,13 @@ export class LaunchSmoke extends Component {
         game.on(Game.EVENT_SHOW, this.onGameShow);
         view.on('canvas-resize', this.resize, this);
         this.resize();
+        if (android && DEBUG) {
+            this.closeGameApi = registerGameApi({
+                canvas: this.canvas, camera: this.camera, foreground: () => this.foreground,
+                selectChart: chart => this.selectChart(chart), autoStart: () => this.papa?.autoStart(),
+                state: () => this.sceneState(), back: this.onPlatformBack, refresh: () => this.refreshScene(),
+            }, callAndroid);
+        }
         void this.open();
     }
 
@@ -196,6 +206,7 @@ export class LaunchSmoke extends Component {
     }
 
     onDestroy(): void {
+        this.closeGameApi?.();
         director.off(Director.EVENT_AFTER_DRAW, this.finishBoot, this);
         input.off(Input.EventType.KEY_UP, this.keyUp, this);
         if (android) {
@@ -298,9 +309,8 @@ export class LaunchSmoke extends Component {
             return;
         }
         try {
-            const abi = native.reflection.callStaticMethod('com/cocos/game/Rm64ClassicProbe', 'abiVersion', '()I');
-            if (!Number.isInteger(abi) || abi <= 0) throw new Error(`经典接口版本无效 ${abi}`);
-            this.port = classicRoundPort((...args) => native.reflection.callStaticMethod(...args));
+            const abi = platform.abiVersion();
+            this.port = classicRoundPort(callAndroid);
             this.bindOnline();
             this.bindConfigurationTools();
             this.readRoles();
@@ -317,13 +327,75 @@ export class LaunchSmoke extends Component {
         }
     }
 
+    private sceneState(): SceneState {
+        if (this.state.page === 'startup') return { page: 'startup', phase: this.state.startup };
+        if (this.configurationPreview) return { page: 'classic-panel' };
+        if (this.configuration?.visible) return { page: 'settings', phase: this.configuration.page,
+            busy: this.configuration.importing || !!this.configurationTools?.busy };
+        if (this.papa) return { page: 'papa', mode: 'papa', ...this.papa.sceneState };
+        if (this.route && !this.onlineRankVisible) {
+            const route = this.route;
+            const mode = this.roundOwner.pk ? 'pk' : this.onlineRound ? 'online' : 'classic';
+            const packet = route.page === 'round' ? route.packet : undefined;
+            const result = packet?.core?.result;
+            const phase = route.history ? 'history' : route.session.countdownAction ? 'countdown' :
+                packet?.state === 'confirming' ? 'confirming' : route.entryPresentation?.kind ?? packet?.state ?? route.page;
+            return { page: route.page, mode, phase, keys: route.keys,
+                chartId: mode === 'classic' && route.page !== 'catalog' ? route.detail?.id : undefined,
+                roundId: packet?.roundId, recordState: packet?.recordState,
+                score: result?.score ?? packet?.core?.stats.score, outcome: result?.outcome };
+        }
+        if (this.pkRoute && this.pkRoute.page !== 'closed')
+            return { page: 'pk', mode: 'pk', phase: this.pkRoute.page, busy: this.pkRoute.busy };
+        if (this.onlineRoute && this.onlineRoute.page !== 'closed')
+            return { page: 'online', mode: 'online', phase: this.onlineRoute.page, busy: this.onlineRoute.busy };
+        return { page: this.homeState.overlay ?? this.state.page, busy: this.loadingOnline || this.loadingPk };
+    }
+
+    private selectChart({ mode, id, keys }: ChartSelection): string | undefined {
+        const current = this.sceneState();
+        const catalog = current.phase === 'catalog' && (current.mode === 'classic' || current.mode === 'papa');
+        if ((!catalog && current.page !== 'lobby' && !this.modePickerVisible) || this.selection.overlayVisible ||
+                current.busy || this.importCheckMs !== undefined || !this.port) return 'return_to_catalog';
+
+        // Validate against the local catalog before leaving the current page.
+        if (mode === 'classic') {
+            const candidates: ClassicKeys[] = keys ? [keys] : [4, 5, 6];
+            keys = candidates.find(count => this.port!.catalog(count).some(chart => chart.id === id));
+            if (!keys) return 'chart_not_found';
+        } else if (!papaPort(callAndroid).catalog().some(chart => chart.id === id)) return 'chart_not_found';
+
+        if (catalog && (current.mode !== mode || current.keys !== keys)) this.back();
+        if (current.page === 'lobby') this.navigate('modes');
+        if (this.modePickerVisible) this.navigate(mode === 'papa' ? 'papa' : `classic-${keys!}`);
+        if (mode === 'papa') return this.papa?.selectChart(id) ? undefined : 'chart_unavailable';
+        if (!this.route || this.route.keys !== keys || !this.route.selectById(id)) return 'chart_unavailable';
+        this.menuCue(1);
+        this.presentClassic();
+        return undefined;
+    }
+
+    private refreshScene(): boolean {
+        if (this.importCheckMs !== undefined || this.configurationTools?.confirmation ||
+                this.configurationTools?.busy || this.configurationPreview) return false;
+        if (this.configuration?.visible) {
+            if (!['library', 'import', 'songs', 'classes'].includes(this.configuration.page)) return false;
+            this.configuration.refreshLibrary();
+            void this.configurationTools?.refresh();
+            this.render();
+        } else if (this.papa) return this.papa.refreshCatalog();
+        else if (this.route?.page === 'catalog' && !this.onlineRound && !this.roundOwner.pk) {
+            this.refreshCatalog();
+        } else return false;
+        return true;
+    }
+
     private updateImport(deltaMs: number): void {
         if (this.importCheckMs === undefined) return;
         this.importCheckMs += deltaMs;
         if (this.importCheckMs < 250) return;
         this.importCheckMs = 0;
-        const raw = native.reflection.callStaticMethod(library, 'status', '()Ljava/lang/String;') as string;
-        const [state, detail] = raw.split('\n', 2);
+        const { state, detail } = this.library.status();
         if (this.configuration?.importing) {
             const old = this.configuration.importMessage;
             this.configuration.acceptImport(state, detail);
@@ -536,28 +608,7 @@ export class LaunchSmoke extends Component {
         this.route?.pause();
         this.route?.silenceResult();
         this.classic?.dispose();
-        if (!this.configuration) this.configuration = new ConfigurationRoute(this.port, {
-            summary: () => {
-                if (!android) throw new Error('本机曲库概要服务不可用');
-                const raw = native.reflection.callStaticMethod('com/cocos/game/Rm64LibraryOverview', 'summary', '()Ljava/lang/String;');
-                if (typeof raw !== 'string') throw new Error('曲库概要未返回 JSON');
-                return JSON.parse(raw) as LibraryOverview;
-            },
-            pick: () => {
-                if (!android) throw new Error('系统文件选择器当前不可用');
-                native.reflection.callStaticMethod(library, 'pick', '()V');
-                this.importCheckMs = 0;
-            },
-            pickDirectory: () => {
-                if (!android) throw new Error('系统文件夹选择器当前不可用');
-                native.reflection.callStaticMethod(library, 'pickDirectory', '()V');
-                this.importCheckMs = 0;
-            },
-            authorizeStorage: () => {
-                if (!android) throw new Error('本机存储授权服务不可用');
-                native.reflection.callStaticMethod('com/cocos/game/Rm64LibraryOverview', 'authorizeDefaultStorage', '()V');
-            },
-        }, this.configurationTools);
+        this.configuration ??= new ConfigurationRoute(this.port, this.library, this.configurationTools);
         this.onlineRoute?.setAccountSettings(true);
         this.configuration.open(page);
         this.render();
@@ -565,7 +616,7 @@ export class LaunchSmoke extends Component {
 
     private bindConfigurationTools(): void {
         if (this.configurationToolPort) return;
-        const port = new NativeConfigurationToolPort((...args) => native.reflection.callStaticMethod(...args),
+        const port = new NativeConfigurationToolPort(callAndroid,
             native.jsbBridgeWrapper, section => {
                 const tools = this.configurationTools;
                 if (section === 'songs-updated') this.refreshConfigurationCatalog();
@@ -587,7 +638,7 @@ export class LaunchSmoke extends Component {
 
     private bindOnline(): void {
         if (this.onlinePort) return;
-        const port = new NativeOnlinePort((...args) => native.reflection.callStaticMethod(...args),
+        const port = new NativeOnlinePort(callAndroid,
             native.jsbBridgeWrapper, next => {
                 this.onlineRoute?.applyState(next);
                 this.pkRoute?.applyState(next);
@@ -880,10 +931,7 @@ export class LaunchSmoke extends Component {
     private catalogFilters(keys: ClassicKeys): ClassicFilters | undefined {
         if (!android) return undefined;
         try {
-            const raw = native.reflection.callStaticMethod(
-                'com/cocos/game/Rm64ClassicRound', 'catalogFilters', '(I)Ljava/lang/String;', keys,
-            ) as string;
-            return JSON.parse(raw) as ClassicFilters;
+            return platform.catalogFilters(keys);
         } catch (error) {
             console.warn('[RM64_CATALOG_FILTERS_UNAVAILABLE]', String(error));
             return undefined;
@@ -941,10 +989,10 @@ export class LaunchSmoke extends Component {
         if ((!android && event.keyCode === KeyCode.MOBILE_BACK) || event.keyCode === KeyCode.ESCAPE) this.back();
     }
 
-    private menuCue(clip: number): void {
+    private menuCue(clip: 1 | 2): void {
         if (!android) return;
         try {
-            native.reflection.callStaticMethod('com/cocos/game/Rm64MenuAudio', 'cue', '(I)Ljava/lang/String;', clip);
+            platform.cue(clip);
         } catch (error) {
             console.warn('[RM64_MENU_CUE_FAILED]', String(error));
         }

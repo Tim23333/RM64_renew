@@ -6,6 +6,7 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -161,7 +162,7 @@ public final class Rm64OnlinePlayManifest {
         return hex(sha256().digest(transcript.toString().getBytes(StandardCharsets.US_ASCII)));
     }
 
-    static Rm64OnlineHttp.Failure bad(String code) { return new Rm64OnlineHttp.Failure(0, code); }
+    private static IOException bad(String code) { return new IOException(code); }
     static String id(String v) throws IOException {
         if (v == null || !v.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) throw bad("invalid_play_uuid");
         return v;
@@ -210,15 +211,23 @@ public final class Rm64OnlinePlayManifest {
         private final Mp4Envelope video;
         private final byte[] head = new byte[32], tail = new byte[12], record = new byte[12], audioFrame = new byte[4];
         private int headUsed, tailUsed, recordUsed, stage, audioUsed;
-        private long seen, position, tempoRemaining, notesRemaining, frameOffset = -1;
-        private int heads, tails;
-        private boolean hasMiddle;
+        private long seen, position, tempoRemaining, noteBytes, frameOffset = -1;
+        private final ByteBuffer notes;
+        private final int[] scanTotals;
+        private static final int NOTE_BYTES = 11;
         FormatCheck(Asset asset, int keys) {
             this.asset = asset; this.keys = keys;
+            notes = asset.kind.equals("chart") ? ByteBuffer.allocateDirect(512 * NOTE_BYTES) : null;
+            scanTotals = notes == null ? null : new int[3];
             video = asset.kind.equals("video") ? new Mp4Envelope(asset.bytes) : null;
         }
 
         void update(byte[] bytes, int offset, int length) throws IOException {
+            if (notes != null) {
+                imd(bytes, offset, length);
+                seen += length;
+                return;
+            }
             int prefix = Math.min(length, head.length - headUsed);
             System.arraycopy(bytes, offset, head, headUsed, prefix); headUsed += prefix;
             if (length >= tail.length) {
@@ -230,49 +239,45 @@ public final class Rm64OnlinePlayManifest {
             }
             if (asset.kind.equals("audio")) audio(bytes, offset, length);
             if (video != null) video.update(bytes, offset, length);
-            if (asset.kind.equals("chart")) {
-                int end = offset + length;
-                while (offset < end && stage < 4) {
-                    int width = stage == 0 ? 8 : stage == 1 ? 12 : stage == 2 ? 6 : 11;
-                    int count = Math.min(end - offset, width - recordUsed);
-                    System.arraycopy(bytes, offset, record, recordUsed, count);
-                    recordUsed += count; position += count; offset += count;
-                    if (recordUsed == width) { imdRecord(); recordUsed = 0; }
-                }
-            }
             seen += length;
         }
 
-        private void imdRecord() throws IOException {
-            if (stage == 0) {
-                tempoRemaining = le(record, 4, 4);
-                if (asset.bytes < 14 || tempoRemaining > (asset.bytes - 14) / 12) throw bad("invalid_play_imd");
-                stage = tempoRemaining == 0 ? 2 : 1;
-            } else if (stage == 1) {
-                if (!(Double.longBitsToDouble(le(record, 4, 8)) > 0.0)) throw bad("invalid_play_imd");
-                if (--tempoRemaining == 0) stage = 2;
-            } else if (stage == 2) {
-                if (le(record, 0, 2) != 0x0303) throw bad("invalid_play_imd");
-                notesRemaining = le(record, 2, 4);
-                if (notesRemaining > (asset.bytes - position) / 11) throw bad("invalid_play_imd");
-                stage = notesRemaining == 0 ? 4 : 3;
-            } else {
-                int flag = (int) le(record, 0, 2), type = flag & 0x1f, chain = flag & ~0x1f;
-                int lane = record[6] & 255, param = (int) le(record, 7, 4);
-                // Legacy composite Holds store a duration, even with the Slide bit set.
-                if (flag == 0x03 || flag == 0xa3) type = 2;
-                if (type > 2 || (chain != 0 && chain != 0x20 && chain != 0x60 && chain != 0xa0)
-                        || (type == 0 && chain != 0) || lane >= keys
-                        || (type == 1 && (param < -lane || param >= keys - lane))
-                        || (type == 2 && param < 0)) throw bad("invalid_play_imd");
-                // The native reader resolves interleaved gestures by lane and time.
-                // File adjacency is not a streaming invariant.
-                if (chain == 0x60) heads++;
-                if (chain == 0xa0) tails++;
-                if (chain == 0x20) hasMiddle = true;
-                if (--notesRemaining == 0) {
-                    if (heads != tails || (hasMiddle && heads == 0)) throw bad("invalid_play_imd_link");
-                    stage = 4;
+        // Java frames the download. The core decodes every note with the same
+        // rules used by local play, without buffering the whole chart or retaining JNI handles.
+        private void imd(byte[] bytes, int offset, int length) throws IOException {
+            int end = offset + length;
+            while (offset < end && stage < 3) {
+                int width = stage == 0 ? 8 : stage == 1 ? 12 : 6;
+                int count = Math.min(end - offset, width - recordUsed);
+                System.arraycopy(bytes, offset, record, recordUsed, count);
+                recordUsed += count;
+                position += count;
+                offset += count;
+                if (recordUsed != width) continue;
+                recordUsed = 0;
+                if (stage == 0) {
+                    tempoRemaining = le(record, 4, 4);
+                    if (asset.bytes < 14 || tempoRemaining > (asset.bytes - 14) / 12) throw bad("invalid_play_imd");
+                    stage = tempoRemaining == 0 ? 2 : 1;
+                } else if (stage == 1) {
+                    if (!(Double.longBitsToDouble(le(record, 4, 8)) > 0.0)) throw bad("invalid_play_imd");
+                    if (--tempoRemaining == 0) stage = 2;
+                } else {
+                    if (le(record, 0, 2) != 0x0303) throw bad("invalid_play_imd");
+                    noteBytes = le(record, 2, 4) * NOTE_BYTES;
+                    if (noteBytes > asset.bytes - position) throw bad("invalid_play_imd");
+                    stage = 3;
+                }
+            }
+            while (offset < end && noteBytes > 0) {
+                int count = (int) Math.min(noteBytes, Math.min(end - offset, notes.remaining()));
+                notes.put(bytes, offset, count);
+                offset += count;
+                noteBytes -= count;
+                if (!notes.hasRemaining() || noteBytes == 0) {
+                    String error = Rm64ClassicProbe.scanImdNotes(notes, notes.position(), keys, scanTotals, noteBytes == 0);
+                    if (error != null) throw bad(error);
+                    notes.clear();
                 }
             }
         }
@@ -306,7 +311,7 @@ public final class Rm64OnlinePlayManifest {
         void finish() throws IOException {
             if (seen != asset.bytes) throw bad("invalid_play_asset_length");
             if (asset.kind.equals("chart")) {
-                if (stage != 4) throw bad("invalid_play_imd");
+                if (stage != 3 || noteBytes != 0) throw bad("invalid_play_imd");
             } else if (asset.kind.equals("audio")) {
                 if (audioUsed != 4 || (audioFrame[0] & 255) != 255 || (audioFrame[1] & 224) != 224
                         || ((audioFrame[1] >>> 3) & 3) == 1 || ((audioFrame[1] >>> 1) & 3) != 1

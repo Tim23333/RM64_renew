@@ -295,7 +295,7 @@ public final class PkAdmissionHost {
             check(Rm64PkAdmission.reconcile(access(server, USER)).getInt("settled") == 1, "terminal " + decision);
             boolean win = decision.equals("WIN_REWARD");
             balance(win ? 562 : 412, 60, 2);
-            try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+            try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
                  Cursor row = db.rawQuery("SELECT pk_points FROM wallets", null)) {
                 check(row.moveToFirst() && row.getInt(0) == (win ? 8 : 3), "terminal points " + decision);
             }
@@ -528,7 +528,7 @@ public final class PkAdmissionHost {
     }
 
     private static void balance(int coins, int diamonds, int count) throws Exception {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT coins,diamonds,(SELECT count(*) FROM wallet_ledger) FROM wallets", null)) {
             check(row.moveToFirst() && row.getInt(0) == coins && row.getInt(1) == diamonds && row.getInt(2) == count,
                 "actual SQLite wallet: " + coins + "/" + diamonds + " ledger=" + count);

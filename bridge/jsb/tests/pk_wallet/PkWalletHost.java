@@ -49,7 +49,7 @@ public final class PkWalletHost {
         String install = wireWallet.getString("installationId");
         Rm64PkWallet.open(install);
         // Pin the fixture's exact wallet UUID so its published proof is consumed without re-encoding.
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE settings SET value=? WHERE scope='rm64-pk-wallet-v1'",
                 new Object[]{wireWallet.getString("walletInstanceId").getBytes(StandardCharsets.UTF_8)});
         }
@@ -110,7 +110,7 @@ public final class PkWalletHost {
         ack(denied, "insufficient_funds");
         check(denied.ledgerOperationId == null && denied.ledgerPayloadSha256 == null, "insufficient has no money ledger");
         balance(500, 19, 3, 0, 0);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE wallets SET diamonds=45,coins=coins+27,stamina=stamina+1,revision=revision+1");
         }
         Rm64PkWallet restarted = Rm64PkWallet.open(INSTALL);
@@ -125,7 +125,7 @@ public final class PkWalletHost {
         ack(restarted.apply(SERVER, USER, win), "applied");
         ack(restarted.apply(SERVER, USER, win), "applied");
         balance(527, 55, 103, 3, 3);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             check(scalar(db, "SELECT stamina FROM wallets") == 13, "preserve external stamina credit");
         }
     }
@@ -169,7 +169,7 @@ public final class PkWalletHost {
         check(wallet.identity().similar(original.identity()), "reopening the original v5 root restores the wallet");
         ack(original.apply(SERVER, USER, refund), "voided");
         // Changing the library ID at the same path invalidates the captured handle and its UUID.
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE metadata SET library_id='replaced-owner-library' WHERE id=1");
         }
         Rm64PkWallet replacement = Rm64PkWallet.open(INSTALL);
@@ -182,7 +182,7 @@ public final class PkWalletHost {
     private static void noPayoutAndCommitRollback() throws Exception {
         useRoot("uninitialized", "empty-wallet-library", null, 0);
         rejected("pk_wallet_uninitialized", () -> Rm64PkWallet.open(INSTALL));
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             check(scalar(db, "SELECT count(*) FROM wallets") == 0, "do not manufacture balance");
             check(scalar(db, "SELECT count(*) FROM settings") == 0, "do not mint wallet UUID for an absent balance");
         }
@@ -193,7 +193,7 @@ public final class PkWalletHost {
         JSONObject loss = settlement(debit, "NO_PAYOUT", "result_deadline_timeout", 0, null, 0);
         rejected("pk_wallet_debit_required", () -> wallet.apply(SERVER, USER, loss));
         String op = "rm64-pk-wallet-v1/" + wallet.identity().getString("walletInstanceId") + "/" + debit.getString("eventId");
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("INSERT INTO wallet_ledger VALUES(?,'shared','host_collision',0,0,12,12,500,500,"
                 + "60,60,3,3,1,'host_collision')", new Object[]{op});
         }
@@ -203,7 +203,7 @@ public final class PkWalletHost {
         } catch (SQLiteException expected) {
             balance(500, 60, 3, 0, 1);
         }
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             check(scalar(db, "SELECT count(*) FROM settings") == 1, "ledger failure rolls back journal");
             db.execSQL("DELETE FROM wallet_ledger WHERE operation_id=?", new Object[]{op});
         }
@@ -252,7 +252,7 @@ public final class PkWalletHost {
     }
 
     private static void balance(long coins, long diamonds, long points, long revision, long ledgerCount) throws Exception {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT coins,diamonds,pk_points,revision FROM wallets", null)) {
             check(row.moveToFirst() && row.getLong(0) == coins && row.getLong(1) == diamonds
                 && row.getLong(2) == points && row.getLong(3) == revision, "wallet balances/revision");
@@ -261,7 +261,7 @@ public final class PkWalletHost {
     }
 
     private static void ledger(Rm64PkWallet.Receipt receipt, int cost, int reward, int before, int after) throws Exception {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT cost,reward,before_coins,after_coins,payload_hash FROM wallet_ledger"
                  + " WHERE operation_id=?", new String[]{receipt.ledgerOperationId})) {
             check(row.moveToFirst() && row.getInt(0) == cost && row.getInt(1) == reward && row.getInt(2) == before

@@ -47,6 +47,14 @@ public final class OnlineImdHost {
         check(new int[][]{{3, 1000, 1, -1}}, "invalid_play_imd");
         check(new int[][]{{1, 1000, 3, 1}}, "invalid_play_imd");
         check(new int[][]{{0xa0, 1000, 1, 0}}, "invalid_play_imd");
-        System.out.println("PASS online IMD streaming, 9 charts x 4 chunk sizes");
+        int[][] split = new int[513][4];
+        split[0] = new int[]{0x62, 1000, 0, 250};
+        split[512] = new int[]{0xa1, 1250, 0, 1};
+        check(split, null);
+        split[512] = new int[]{0, 1250, 0, 0};
+        check(split, "invalid_play_imd_link");
+        split[512] = new int[]{3, 1250, 0, -1};
+        check(split, "invalid_play_imd");
+        System.out.println("PASS online IMD streaming, 12 charts x 4 chunk sizes");
     }
 }

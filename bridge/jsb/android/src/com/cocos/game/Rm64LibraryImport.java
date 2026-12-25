@@ -96,18 +96,32 @@ public final class Rm64LibraryImport {
         Uri uri = data.getData();
         Activity activity = GlobalObject.getActivity();
         new Thread(() -> {
-            try {
-                String summary = request == DIRECTORY_REQUEST
-                    ? Rm64LegacyLibraryDirectory.importTree(activity.getContentResolver(), uri, activity.getCacheDir().toPath(),
-                        Rm64LibraryLocation.root().toPath(), progress -> message = progress)
-                    : importSong(activity, uri);
-                message = "导入完成 · " + summary;
-                Log.i(TAG, "RM64_LIBRARY_IMPORT_READY " + message);
-                state = "ready";
-            } catch (IOException | RuntimeException error) {
-                failure(error);
-            }
+            try { finishImport(activity, uri, request == DIRECTORY_REQUEST); }
+            catch (IOException | RuntimeException error) { failure(error); }
         }, "rm64-library-import").start();
+    }
+
+    /** Caller owns the local staging file and runs on a worker thread. */
+    static String importStagedZip(Activity activity, File zip) throws IOException {
+        synchronized (Rm64LibraryImport.class) {
+            if (busy()) throw new IOException("已有导入任务");
+            Rm64LibraryLocation.root();
+            message = "";
+            state = "importing";
+        }
+        try { return finishImport(activity, Uri.fromFile(zip), false); }
+        catch (IOException | RuntimeException error) { failure(error); throw error; }
+    }
+
+    private static String finishImport(Activity activity, Uri uri, boolean directory) throws IOException {
+        String summary = directory
+            ? Rm64LegacyLibraryDirectory.importTree(activity.getContentResolver(), uri, activity.getCacheDir().toPath(),
+                Rm64LibraryLocation.root().toPath(), progress -> message = progress)
+            : importSong(activity, uri);
+        message = "导入完成 · " + summary;
+        Log.i(TAG, "RM64_LIBRARY_IMPORT_READY " + message);
+        state = "ready";
+        return summary;
     }
 
     private static void failure(Exception error) {

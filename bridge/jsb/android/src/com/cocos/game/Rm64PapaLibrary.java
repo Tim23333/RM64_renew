@@ -96,7 +96,7 @@ final class Rm64PapaLibrary {
     private Rm64PapaLibrary() {}
 
     static int loadOffsetMs() throws IOException {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             String raw = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, OFFSET_KEY);
             if (raw == null) return 0;
             try {
@@ -191,7 +191,7 @@ final class Rm64PapaLibrary {
 
     static Role selectedRole() throws IOException, JSONException {
         if (!Rm64LibraryLocation.initialized()) return new Role(0);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             String raw = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, "entry-role");
             if (raw == null) return new Role(0);
             try {
@@ -236,7 +236,6 @@ final class Rm64PapaLibrary {
         String sql = "SELECT count(*),max(CASE WHEN r.outcome=0 THEN r.score END)" + HISTORY_SCOPE;
         try (SQLiteDatabase db = Rm64LibrarySchema.open(chart.audioRoot, false)) {
             if (!chart.libraryId.equals(Rm64LibrarySchema.libraryId(db))) throw new IOException("曲库身份已变化");
-            db.beginTransactionNonExclusive();
             try (Cursor r = db.rawQuery(sql, new String[]{
                 PROFILE, chart.song, chart.id, chart.revision, Integer.toString(chart.difficulty), scope,
                 chart.song, identityHash(chart.song), chart.id, identityHash(chart.id),
@@ -244,8 +243,6 @@ final class Rm64PapaLibrary {
                 r.moveToFirst();
                 return new JSONObject().put("runs", r.getLong(0))
                     .put("best", r.isNull(1) ? JSONObject.NULL : r.getInt(1));
-            } finally {
-                db.endTransaction();
             }
         } catch (IOException error) {
             JSONException failure = new JSONException("星动成绩读取失败：" + error.getMessage());

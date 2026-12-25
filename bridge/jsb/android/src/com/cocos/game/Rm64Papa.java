@@ -147,7 +147,8 @@ public final class Rm64Papa {
                 throw new IllegalStateException("自动演奏仅用于开发验收");
             }
             menuAudioOwner = OWNERS.incrementAndGet();
-            Rm64MenuAudio.claimGameplay("papa", menuAudioOwner);
+            Rm64MenuAudio.claimGameplay(new Rm64GameplayOwner.Lease(Rm64GameplayOwner.Mode.PAPA, menuAudioOwner,
+                    Rm64Papa::capture, Rm64Papa::requestPause), false);
             activeRole = auto ? new Rm64PapaLibrary.Role(1004) : Rm64PapaLibrary.selectedRole();
             selected = Rm64PapaLibrary.chart(id);
             if (restart != null && !restart.revision.equals(selected.revision)) {
@@ -307,7 +308,7 @@ public final class Rm64Papa {
         localTarget = null;
         activeRole = null;
         if (menuAudioOwner != 0) {
-            Rm64MenuAudio.releaseGameplay("papa", menuAudioOwner);
+            Rm64MenuAudio.releaseGameplay(Rm64GameplayOwner.Mode.PAPA, menuAudioOwner);
             menuAudioOwner = 0;
         }
     }

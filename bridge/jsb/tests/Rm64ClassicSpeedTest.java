@@ -1,18 +1,12 @@
 package com.cocos.game;
 
-import java.io.IOException;
-
 public final class Rm64ClassicSpeedTest {
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         int[] travelUs = {2200000, 1450000, 900000, 700000};
         if (Rm64ClassicLibrary.DEFAULT_SPEED != 4) throw new AssertionError("1.8.4 package default");
         for (int i = 0; i < travelUs.length; ++i) {
             int speed = i + 1;
             if (Rm64ClassicLibrary.travelUs(speed) != travelUs[i]) throw new AssertionError("travel X" + speed);
-            for (String snapshot : new String[]{"1,1017,0,1,0,1,1," + speed,
-                    "2,1003,0,1,0,1,1," + speed + ",-20"}) {
-                if (Rm64ClassicLibrary.legacySnapshotSpeed(snapshot) != speed) throw new AssertionError(snapshot);
-            }
         }
         for (int speed : new int[]{0, 5}) {
             try {
@@ -22,15 +16,14 @@ public final class Rm64ClassicSpeedTest {
                 // Range errors are reported to the caller.
             }
         }
-        for (String snapshot : new String[]{"", "0,1003,0,1,0,1,1,4", "2,1003,0,1,0,1,1,5,0",
-                "2,1003,0,1,0,1,1,4"}) {
-            try {
-                Rm64ClassicLibrary.legacySnapshotSpeed(snapshot);
-                throw new AssertionError("accepted invalid snapshot " + snapshot);
-            } catch (IOException expected) {
-                // Unsupported snapshots stay intact and fail visibly.
-            }
+        for (int hundredths = 50; hundredths <= 1000; ++hundredths) {
+            float speed = hundredths / 100f;
+            int expected = (int) Math.round((double) (float) (2500.0 / speed) * 1000.0);
+            if (Rm64ClassicProbe.customTravelUs(speed) != expected) throw new AssertionError("custom " + speed);
         }
-        System.out.println("PASS_B02_CLASSIC_SPEED originalDefault=4 speedMap=4 legacySnapshots=8 invalid=6");
+        for (float speed : new float[]{0, .49f, 10.01f, Float.NaN, Float.POSITIVE_INFINITY}) {
+            if (Rm64ClassicProbe.customTravelUs(speed) != 0) throw new AssertionError("out of range " + speed);
+        }
+        System.out.println("PASS_CLASSIC_SPEED presets=4 custom=951 invalid=7");
     }
 }

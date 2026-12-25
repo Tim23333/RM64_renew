@@ -1,8 +1,14 @@
 # RM64
 
-RM64 是面向 Android ARM64 的节奏游戏客户端，包含经典 4K、5K、6K 和星动两种玩法。当前源码对应 **0.518**，支持 Android 8.0（API 26）及以上版本，目标架构为 `arm64-v8a`。
+RM64 是面向 Android ARM64 的节奏游戏客户端，包含经典 4K、5K、6K 和星动两种玩法。基于 **0.518** 开发，支持 Android 8.0（API 26）及以上版本，目标架构为 `arm64-v8a`。
 
 Cocos Creator 负责页面和演奏展示。两个独立的 C++ 核心分别推进谱面、输入判定、时间轴和结算。Android 层处理音视频、触摸、曲库、存档与网络请求。
+
+调试包支持 [游戏 API、Python SDK 与 MCP](tools/README-game-api.md)，可查询曲库、导入曲包、读取页面控件、派发多指触摸、批量演奏本地经典与星动谱面并采集性能。使用 `acceptance.run` 可自动验收前台页面和指定谱面的演奏流程。
+
+游戏默认请求当前分辨率支持的最高刷新率。可在应用设置中输入自定义目标帧率，填 0 恢复自动最高，重启生效。
+
+修改代码前可先查看[模块职责和跨语言测试](CONTRIBUTING.md)。
 
 ## 从哪里开始
 
@@ -31,7 +37,7 @@ ctest --test-dir work/test-papa -C Release --output-on-failure --parallel 2
 页面与构建检查使用 Node.js 24 和 Python 3.12。
 
 ```sh
-node --experimental-transform-types --test app/tests/pk-routing.test.mjs app/tests/classic-note-poses.test.mjs app/tests/classic-panel-layout.test.mjs app/tests/k05-classic-route.test.mjs app/tests/shell-layout.test.mjs bridge/jsb/tests/round-session.test.cjs
+node --experimental-transform-types --test "app/tests/*.test.mjs" bridge/jsb/tests/round-session.test.cjs
 python -B -m unittest discover -s bridge/jsb -p "test_p0_*.py"
 ```
 

@@ -18,19 +18,30 @@ float multiplier(std::uint32_t combo) {
 
 } // namespace
 
-std::uint32_t classic_chart_quota(const ChartData& chart, ChartTime practice_start_us) {
+ChartScoring prepare_scoring(const ChartData& chart, ChartTime practice_start_us) {
+    ChartScoring result{0, std::vector<ChartTime>(chart.notes().size())};
     std::uint64_t quota = 0;
     chart.visit_gestures([&](ChartTime start, const ChartNote& note) {
-        if (start < practice_start_us || (note.kind == NoteKind::slide && note.next)) return;
+        if (start < practice_start_us) return;
+        // Release uses the matched root's quarter, including a Slide leading into a Hold.
+        auto& step = result.hold_steps[note.id];
+        if (note.kind == NoteKind::hold || note.chain == ChainPosition::head) {
+            step = classic_hold_step(chart, note.time_us);
+        }
+        if (note.kind == NoteKind::slide && note.next) return;
         if (note.kind == NoteKind::hold) {
-            const auto step = classic_hold_step(chart, note.time_us);
             if (step == 0) throw std::invalid_argument("Classic Hold quota requires a valid quarter");
             quota += static_cast<std::uint64_t>(note.hold_duration_us() / step);
         }
         ++quota;
     });
     if (quota > std::numeric_limits<std::uint32_t>::max()) throw std::invalid_argument("Classic quota overflow");
-    return static_cast<std::uint32_t>(quota);
+    result.quota = static_cast<std::uint32_t>(quota);
+    return result;
+}
+
+std::uint32_t classic_chart_quota(const ChartData& chart, ChartTime practice_start_us) {
+    return prepare_scoring(chart, practice_start_us).quota;
 }
 
 std::int64_t classic_max_score(std::uint32_t quota) noexcept {

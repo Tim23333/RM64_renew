@@ -8,13 +8,13 @@ final class Rm64PkRun {
     boolean reserved, released;
     String cancelReason;
 
-    Rm64PkRun(Rm64Online.PlayAccess owner, JSONObject rawMatch, JSONObject wallet) {
+    Rm64PkRun(Rm64PkAccess owner, JSONObject rawMatch, JSONObject wallet) {
         this.rawMatch = rawMatch;
         this.wallet = wallet;
         last = this;
     }
 
-    Rm64PkRun(Rm64Online.PlayAccess owner, JSONObject match, JSONObject wallet, int roleId, int roleLevel) {
+    Rm64PkRun(Rm64PkAccess owner, JSONObject match, JSONObject wallet, int roleId, int roleLevel) {
         this(owner, match, wallet);
     }
     void reserve() { reserved = true; }

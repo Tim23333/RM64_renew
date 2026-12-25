@@ -20,13 +20,17 @@ final class Rm64LibrarySettings {
     static String read(SQLiteDatabase db, String scope, String key) throws IOException {
         try (Cursor row = db.rawQuery(READ_SETTING, new String[]{PROFILE, scope, key})) {
             if (!row.moveToFirst()) return null;
-            if (!"utf8".equals(row.getString(1))) throw new IOException("不支持的曲库设置编码：" + key);
-            return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(row.getBlob(0))).toString();
+            return decode(row, 0, key);
         }
     }
 
+    static String decode(Cursor row, int valueColumn, String key) throws IOException {
+        if (!"utf8".equals(row.getString(valueColumn + 1))) throw new IOException("不支持的曲库设置编码：" + key);
+        return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(row.getBlob(valueColumn))).toString();
+    }
+
     static void write(String key, byte[] value, String... scopes) throws IOException {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.setForeignKeyConstraintsEnabled(true);
             db.beginTransaction();
             try {

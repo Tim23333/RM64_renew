@@ -54,7 +54,7 @@ def main():
 
         host_sources = sorted(path for path in (ANDROID_HOST / "android").rglob("*.java") if path.name != "Context.java")
         production = [GAME / (name + ".java") for name in (
-            "Rm64PkAdmission", "Rm64PkWallet", "Rm64LibraryLocation", "Rm64LibrarySchema", "Rm64LibrarySettings", "Rm64LocalRun",
+            "Rm64PkAccess", "Rm64PkAdmission", "Rm64PkWallet", "Rm64LibraryLocation", "Rm64LibrarySchema", "Rm64LibrarySettings", "Rm64LocalRun",
         )]
         host_classes = scratch / "classes"
         subprocess.run([*base, "-cp", classpath, "-d", str(host_classes), *map(str, production),

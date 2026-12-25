@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
 import java.util.concurrent.FutureTask;
 import org.json.JSONObject;
 
@@ -43,7 +44,7 @@ final class Rm64ConfigurationArtwork {
         String kind = args.getString("kind");
         if (!"title".equals(kind) && !"background".equals(kind)) throw new IllegalArgumentException("图片类型无效");
         String songId = args.getString("songId");
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             Selection selected = new Selection(activity, songId, Rm64LibrarySchema.libraryId(db), "title".equals(kind));
             current(db, selected);
             pending = selected;
@@ -64,7 +65,7 @@ final class Rm64ConfigurationArtwork {
         return new JSONObject().put("pending", true);
     }
 
-    static void onActivityResult(int request, int result, Intent data) {
+    static void onActivityResult(int request, int result, Intent data, Executor io) {
         Selection selected = pending;
         if (request != REQUEST || selected == null) return;
         Uri uri = result == Activity.RESULT_OK && data != null ? data.getData() : null;
@@ -76,7 +77,7 @@ final class Rm64ConfigurationArtwork {
             selected.title ? 60 : 320, selected.title ? "裁切题图" : "裁切演奏背景", (png, failure) -> {
                 if (failure != null) finish(selected, "无法裁切该图片", false);
                 else if (png == null) finish(selected, "已取消裁切", false);
-                else Rm64ConfigurationTools.execute(() -> {
+                else io.execute(() -> {
                     try {
                         save(selected, png);
                         finish(selected, "图片已保存", true);
@@ -91,7 +92,7 @@ final class Rm64ConfigurationArtwork {
         if (pending != selected) return;
         pending = null;
         selected.activity.runOnUiThread(() -> Toast.makeText(selected.activity, message, Toast.LENGTH_SHORT).show());
-        Rm64ConfigurationTools.notifyChanged(changed ? "songs-updated" : "songs");
+        Rm64ConfigurationEvents.changed(changed ? "songs-updated" : "songs");
     }
 
     private static String current(SQLiteDatabase db, Selection selected) throws IOException {

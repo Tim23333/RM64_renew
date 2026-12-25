@@ -1,3 +1,4 @@
+import type { AndroidCall } from './android-call';
 import type { PkReadPort } from './pk-port';
 
 export const ONLINE_DIFFICULTIES = ['ez', 'nm', 'hd', 'mx', 'sp'] as const;
@@ -98,7 +99,6 @@ type NativeEvents = {
     addNativeEventListener(name: string, listener: (payload: string) => void): void;
     removeNativeEventListener(name: string, listener: (payload: string) => void): void;
 };
-type NativeCall = (owner: string, method: string, signature: string, ...args: (string | number)[]) => unknown;
 type ReadOp = 'catalog' | 'detail' | 'cover' | 'rank' | 'tags' | 'favorite' | 'history' | 'outbox' | 'retryResult' |
     'pkRooms' | 'pkHistory' | 'pkMatch' | 'pkActive' | 'pkEnter' | 'pkPoll' | 'pkCancel';
 type NativeOp = ReadOp | 'openLogin' | 'logout';
@@ -124,7 +124,7 @@ export class NativeOnlinePort implements OnlinePort, PkReadPort {
         pending.resolve(reply);
     };
 
-    constructor(private readonly call: NativeCall, private readonly events: NativeEvents,
+    constructor(private readonly call: AndroidCall, private readonly events: NativeEvents,
         private readonly changed: (next: OnlineState) => void) {
         events.addNativeEventListener(STATE, this.onState);
         events.addNativeEventListener(REPLY, this.onReply);

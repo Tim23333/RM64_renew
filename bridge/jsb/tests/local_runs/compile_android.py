@@ -15,8 +15,7 @@ STUBS = {
     'JsbBridge': 'public static void sendToScript(String name,String payload) { throw new UnsupportedOperationException(); }',
 }
 
-with tempfile.TemporaryDirectory() as scratch:
-    work = Path(scratch)
+def compile_android(work: Path, android_jar: Path):
     sources = []
     for name, body in STUBS.items():
         path = work / 'com/cocos/lib' / (name + '.java')
@@ -27,6 +26,12 @@ with tempfile.TemporaryDirectory() as scratch:
     sources.extend(ROOT / name for name in registered
                    if name.startswith('bridge/jsb/android/src/') and name.endswith('.java'))
     subprocess.run([shutil.which('javac'), '--release', '8', '-encoding', 'UTF-8',
-                    '-classpath', sys.argv[1], '-sourcepath', str(JAVA), '-d', str(work / 'classes'),
+                    '-classpath', str(android_jar), '-sourcepath', str(JAVA), '-d', str(work / 'classes'),
                     *map(str, sources)], check=True)
-    print('PASS_LOCAL_RUNS_ANDROID_SDK_COMPILE')
+    return work / 'classes'
+
+
+if __name__ == '__main__':
+    with tempfile.TemporaryDirectory() as scratch:
+        compile_android(Path(scratch), Path(sys.argv[1]))
+        print('PASS_LOCAL_RUNS_ANDROID_SDK_COMPILE')

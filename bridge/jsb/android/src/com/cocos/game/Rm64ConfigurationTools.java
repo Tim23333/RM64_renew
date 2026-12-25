@@ -3,9 +3,7 @@ package com.cocos.game;
 import android.app.Activity;
 import android.content.Intent;
 import android.util.Log;
-import com.cocos.lib.CocosHelper;
 import com.cocos.lib.GlobalObject;
-import com.cocos.lib.JsbBridge;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -17,7 +15,7 @@ public final class Rm64ConfigurationTools {
     private Rm64ConfigurationTools() {}
 
     public static void request(String id, String action, String json) {
-        execute(() -> {
+        IO.execute(() -> {
             JSONObject reply = new JSONObject();
             try {
                 reply.put("id", id);
@@ -32,7 +30,7 @@ public final class Rm64ConfigurationTools {
             } catch (org.json.JSONException error) {
                 throw new IllegalStateException(error);
             }
-            send("RM64_CONFIGURATION_REPLY", reply.toString());
+            Rm64ConfigurationEvents.reply(reply);
         });
     }
 
@@ -54,14 +52,6 @@ public final class Rm64ConfigurationTools {
     static void onActivityResult(int request, int result, Intent data) {
         if (Rm64ConfigurationProfile.onActivityResult(request, result, data)) return;
         if (Rm64ConfigurationDiagnostics.onActivityResult(request, result, data)) return;
-        Rm64ConfigurationArtwork.onActivityResult(request, result, data);
-    }
-
-    static void execute(Runnable action) { IO.execute(action); }
-    static void notifyChanged() { notifyChanged(""); }
-    static void notifyChanged(String section) { send("RM64_CONFIGURATION_CHANGED", section); }
-
-    private static void send(String event, String value) {
-        CocosHelper.runOnGameThread(() -> JsbBridge.sendToScript(event, value));
+        Rm64ConfigurationArtwork.onActivityResult(request, result, data, IO);
     }
 }

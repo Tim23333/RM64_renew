@@ -5,6 +5,7 @@
 #include "rm64/classic/role.h"
 
 #include <array>
+#include <vector>
 
 namespace rm64::classic {
 
@@ -19,6 +20,13 @@ struct ScoreState {
     std::uint64_t damage_total = 0;
 };
 
+// One pass computes both the score limit and the timing used during play.
+struct ChartScoring {
+    std::uint32_t quota;
+    std::vector<ChartTime> hold_steps;
+};
+
+[[nodiscard]] ChartScoring prepare_scoring(const ChartData& chart, ChartTime practice_start_us = 0);
 // A positive start counts only notes whose chain root is at or after the start.
 [[nodiscard]] std::uint32_t classic_chart_quota(const ChartData& chart, ChartTime practice_start_us = 0);
 [[nodiscard]] std::int64_t classic_max_score(std::uint32_t quota) noexcept;

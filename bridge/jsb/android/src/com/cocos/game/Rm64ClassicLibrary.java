@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.List;
 
 /** Canonical shared v5 library: playable charts and immutable local history. */
 final class Rm64ClassicLibrary {
@@ -25,7 +26,6 @@ final class Rm64ClassicLibrary {
     private static final int MODE = 0;
     static final String JUDGEMENT = "full-screen";
     static final int DEFAULT_SPEED = 4;
-    private static final int[] TRAVEL_US = {2200000, 1450000, 900000, 700000};
     private static final String SETTINGS_SCOPE = "rm64.classic";
     private static final String SPEED_KEY = "scroll-speed";
     private static final String OPTIONS_KEY = "play-options";
@@ -92,6 +92,7 @@ final class Rm64ClassicLibrary {
         " ORDER BY f.slot,f.id,s.position,s.song_id";
 
     static final class Chart {
+        private static final List<String> DIFFICULTIES = Arrays.asList("ez", "nm", "hd", "mx", "sp");
         final String song, id, revision, chartDigest, slot, storedTitle, title, artist, audioDigest, libraryId;
         final int keys, difficulty, rating, startDelayMs;
         final String audioRelativePath;
@@ -124,8 +125,8 @@ final class Rm64ClassicLibrary {
         }
 
         Chart(String song, String id, String revision, String chartDigest, String title, String artist,
-                int keys, int difficulty, int rating, File mediaRoot, File chart, File audio,
-                String audioDigest, File background, File titleImage) {
+                int keys, String difficulty, int rating, File mediaRoot, File chart, File audio,
+                String audioDigest, File background, File titleImage) throws IOException {
             this.song = song;
             this.id = id;
             this.revision = revision;
@@ -134,9 +135,10 @@ final class Rm64ClassicLibrary {
             this.title = title;
             this.artist = artist;
             this.keys = keys;
-            this.difficulty = difficulty;
+            this.difficulty = DIFFICULTIES.indexOf(difficulty);
+            if (this.difficulty < 0) throw new IOException("当前经典核心暂不支持此谱面的难度");
             this.rating = rating;
-            this.slot = keys + "k/" + new String[]{"ez", "nm", "hd", "mx", "sp"}[difficulty];
+            this.slot = keys + "k/" + difficulty;
             this.audioRoot = mediaRoot;
             this.libraryId = "";
             this.startDelayMs = 0;
@@ -327,24 +329,36 @@ final class Rm64ClassicLibrary {
         if (!Rm64LibraryLocation.canAccessDefault(GlobalObject.getActivity())) return emptySettings(null);
         File root = Rm64LibraryLocation.root();
         if (!new File(root, Rm64LibrarySchema.DATABASE).isFile()) return emptySettings(root);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(root, false)) {
-            db.execSQL("BEGIN DEFERRED TRANSACTION");
-            try {
-                String id = Rm64LibrarySchema.libraryId(db);
-                String speed = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, SPEED_KEY);
-                String options = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, OPTIONS_KEY);
-                String panel = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, PANEL_KEY);
-                String offset = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, JUDGE_OFFSET_KEY);
-                String role = Rm64LibrarySettings.read(db, SETTINGS_SCOPE, ENTRY_ROLE_KEY);
-                int roleId = role == null ? 0 : Integer.parseInt(role);
-                if (!supportsClassicRole(roleId)) throw new IOException("已选经典角色不可用");
-                return new ClassicSettingsSnapshot(root, id, true, speed == null ? DEFAULT_SPEED : decodeSpeed(speed),
-                    options == null ? Options.DEFAULT : Options.decode(options),
-                    panel == null ? PanelSettings.DEFAULT : PanelSettings.decode(panel),
-                    offset == null ? 0 : decodeJudgeOffset(offset), roleId);
-            } catch (IllegalArgumentException error) {
-                throw new IOException("经典设置格式无效", error);
-            } finally { db.execSQL("ROLLBACK"); }
+        // Android can promote even BEGIN DEFERRED to a write transaction. One SELECT pins the snapshot.
+        String sql = "SELECT m.library_id,s.key,s.value,s.value_type FROM metadata m"
+                + " LEFT JOIN settings s ON s.profile_id=? AND s.scope=? AND s.key IN (?,?,?,?,?)"
+                + " WHERE m.id=1";
+        String[] args = {PROFILE, SETTINGS_SCOPE, SPEED_KEY, OPTIONS_KEY, PANEL_KEY, JUDGE_OFFSET_KEY, ENTRY_ROLE_KEY};
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(root, false);
+             Cursor row = db.rawQuery(sql, args)) {
+            if (!row.moveToFirst() || row.isNull(0) || row.getString(0).isEmpty()) throw new IOException("曲库缺少身份");
+            String id = row.getString(0);
+            String speed = null, options = null, panel = null, offset = null, role = null;
+            do {
+                if (row.isNull(1)) break; // Metadata exists without any Classic settings.
+                String key = row.getString(1);
+                String value = Rm64LibrarySettings.decode(row, 2, key);
+                switch (key) {
+                    case SPEED_KEY: speed = value; break;
+                    case OPTIONS_KEY: options = value; break;
+                    case PANEL_KEY: panel = value; break;
+                    case JUDGE_OFFSET_KEY: offset = value; break;
+                    case ENTRY_ROLE_KEY: role = value; break;
+                }
+            } while (row.moveToNext());
+            int roleId = role == null ? 0 : Integer.parseInt(role);
+            if (!supportsClassicRole(roleId)) throw new IOException("已选经典角色不可用");
+            return new ClassicSettingsSnapshot(root, id, true, speed == null ? DEFAULT_SPEED : decodeSpeed(speed),
+                options == null ? Options.DEFAULT : Options.decode(options),
+                panel == null ? PanelSettings.DEFAULT : PanelSettings.decode(panel),
+                offset == null ? 0 : decodeJudgeOffset(offset), roleId);
+        } catch (IllegalArgumentException error) {
+            throw new IOException("经典设置格式无效", error);
         }
     }
 
@@ -357,8 +371,9 @@ final class Rm64ClassicLibrary {
     }
 
     static int travelUs(int speed) {
-        if (speed < 1 || speed > TRAVEL_US.length) throw new IllegalArgumentException("旧版调速档位应为 1 至 4");
-        return TRAVEL_US[speed - 1];
+        int travel = Rm64ClassicProbe.presetTravelUs(speed);
+        if (travel == 0) throw new IllegalArgumentException("旧版调速档位应为 1 至 4");
+        return travel;
     }
 
     private static int decodeSpeed(String value) throws IOException {
@@ -435,7 +450,7 @@ final class Rm64ClassicLibrary {
     };
 
     static JSONObject classicRole(int id) throws JSONException {
-        JSONObject role = new JSONObject(Rm64ClassicRound.roleDefinitionNative(id));
+        JSONObject role = new JSONObject(Rm64ClassicProbe.roleDefinitionNative(id));
         JSONArray skills = role.getJSONArray("skills");
         for (int i = 0; i < skills.length(); ++i) {
             JSONObject skill = skills.getJSONObject(i);
@@ -517,7 +532,7 @@ final class Rm64ClassicLibrary {
 
     static JSONObject playerHeaderProfile() throws IOException, JSONException {
         if (!Rm64LibraryLocation.initialized()) return null;
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false); Cursor row = db.rawQuery(
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false); Cursor row = db.rawQuery(
                 "SELECT p.nickname,w.stamina,w.coins,w.diamonds,w.pk_points FROM profiles p"
                     + " LEFT JOIN wallets w ON w.profile_id=p.profile_id WHERE p.profile_id=?", new String[]{PROFILE})) {
             if (!row.moveToFirst()) return null;
@@ -585,7 +600,7 @@ final class Rm64ClassicLibrary {
         JSONArray filters = new JSONArray();
         JSONObject result = new JSONObject().put("filters", filters);
         if (!Rm64LibraryLocation.initialized()) return result;
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false); Cursor rows = db.rawQuery(FILTERS, slots)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false); Cursor rows = db.rawQuery(FILTERS, slots)) {
             String previous = null;
             JSONArray songIds = null;
             while (rows.moveToNext()) {
@@ -632,13 +647,10 @@ final class Rm64ClassicLibrary {
         String sql = "SELECT count(*),max(CASE WHEN r.outcome=0 THEN r.score END)" + HISTORY_SCOPE;
         try (SQLiteDatabase db = Rm64LibrarySchema.open(chart.audioRoot, false)) {
             if (!chart.libraryId.equals(Rm64LibrarySchema.libraryId(db))) throw new IOException("曲库身份已变化");
-            db.beginTransactionNonExclusive();
             try (Cursor r = db.rawQuery(sql, historyScopeArgs(chart))) {
                 r.moveToFirst();
                 return new JSONObject().put("runs", r.getLong(0))
                     .put("best", r.isNull(1) ? JSONObject.NULL : r.getLong(1));
-            } finally {
-                db.endTransaction();
             }
         } catch (IOException | SQLiteException error) {
             JSONException failure = new JSONException("经典成绩读取失败：" + error.getMessage());
@@ -685,37 +697,32 @@ final class Rm64ClassicLibrary {
         final String sql = historyPageQuery(sort);
         try (SQLiteDatabase db = Rm64LibrarySchema.open(chart.audioRoot, false)) {
             if (!chart.libraryId.equals(Rm64LibrarySchema.libraryId(db))) throw new IOException("曲库身份已变化");
-            db.beginTransactionNonExclusive();
-            try {
-                final String[] scope = historyScopeArgs(chart);
-                final String[] args = Arrays.copyOf(scope, scope.length + 6);
-                args[scope.length] = Integer.toString(HISTORY_PAGE_SIZE);
-                args[scope.length + 1] = Integer.toString(offset);
-                args[scope.length + 2] = chart.id;
-                args[scope.length + 3] = expectedRevision;
-                args[scope.length + 4] = chart.song;
-                args[scope.length + 5] = chart.slot;
-                try (Cursor row = db.rawQuery(sql, args)) {
-                    row.moveToFirst(); // The summary emits one row even when the page is empty.
-                    if (row.getInt(2) != 1) throw new IOException("谱面已离开当前曲库或修订已更换");
-                    final JSONObject identity = new JSONObject().put("song", chart.song).put("chart", chart.id)
-                        .put("revision", chart.revision).put("mode", MODE).put("keys", chart.keys)
-                        .put("difficulty", chart.difficulty);
-                    final JSONArray items = new JSONArray();
-                    final JSONObject page = new JSONObject().put("scope", identity).put("sort", sort).put("offset", offset)
-                        .put("total", row.getLong(0)).put("best", row.isNull(1) ? JSONObject.NULL : row.getLong(1))
-                        .put("items", items);
-                    do {
-                        if (row.isNull(3)) break;
-                        items.put(new JSONObject().put("runId", row.getString(3)).put("score", row.getLong(4))
-                            .put("playedAt", row.getLong(5)).put("roleId", row.getInt(6)).put("roleLevel", row.getInt(7))
-                            .put("roleName", row.getString(8)).put("outcome", row.getInt(9))
-                            .put("rank", row.isNull(10) ? JSONObject.NULL : row.getLong(10)));
-                    } while (row.moveToNext());
-                    return page;
-                }
-            } finally {
-                db.endTransaction();
+            final String[] scope = historyScopeArgs(chart);
+            final String[] args = Arrays.copyOf(scope, scope.length + 6);
+            args[scope.length] = Integer.toString(HISTORY_PAGE_SIZE);
+            args[scope.length + 1] = Integer.toString(offset);
+            args[scope.length + 2] = chart.id;
+            args[scope.length + 3] = expectedRevision;
+            args[scope.length + 4] = chart.song;
+            args[scope.length + 5] = chart.slot;
+            try (Cursor row = db.rawQuery(sql, args)) {
+                row.moveToFirst(); // The summary emits one row even when the page is empty.
+                if (row.getInt(2) != 1) throw new IOException("谱面已离开当前曲库或修订已更换");
+                final JSONObject identity = new JSONObject().put("song", chart.song).put("chart", chart.id)
+                    .put("revision", chart.revision).put("mode", MODE).put("keys", chart.keys)
+                    .put("difficulty", chart.difficulty);
+                final JSONArray items = new JSONArray();
+                final JSONObject page = new JSONObject().put("scope", identity).put("sort", sort).put("offset", offset)
+                    .put("total", row.getLong(0)).put("best", row.isNull(1) ? JSONObject.NULL : row.getLong(1))
+                    .put("items", items);
+                do {
+                    if (row.isNull(3)) break;
+                    items.put(new JSONObject().put("runId", row.getString(3)).put("score", row.getLong(4))
+                        .put("playedAt", row.getLong(5)).put("roleId", row.getInt(6)).put("roleLevel", row.getInt(7))
+                        .put("roleName", row.getString(8)).put("outcome", row.getInt(9))
+                        .put("rank", row.isNull(10) ? JSONObject.NULL : row.getLong(10)));
+                } while (row.moveToNext());
+                return page;
             }
         }
     }

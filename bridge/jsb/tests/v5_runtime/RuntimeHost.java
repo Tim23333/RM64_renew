@@ -85,6 +85,14 @@ public final class RuntimeHost {
   check(!empty.exists()&&Files.size(new File(Rm64LibraryLocation.onlineRoot(activity),".nomedia").toPath())==0,
        "fresh online directory marked without reserving the local import target");
  }
+ static void explicitRoot()throws Exception {
+  File root=scenario();
+  try(SQLiteDatabase db=create(root,"explicit-root")){}
+  Environment.forbidRoot=true;
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(root,false)){
+   check("explicit-root".equals(Rm64LibrarySchema.libraryId(db)),"explicit root does not reselect active storage");
+  }finally{Environment.forbidRoot=false;}
+ }
  static void headersAndErrors()throws Exception {
   for(String mutation:new String[]{"PRAGMA application_id=0","PRAGMA user_version=4","CREATE TABLE alien(x)","UPDATE metadata SET storage_state='VALIDATING'","DELETE FROM profiles"}) {
    File root=scenario();try(SQLiteDatabase db=create(root,"L")){db.execSQL(mutation);}
@@ -107,7 +115,7 @@ public final class RuntimeHost {
   }
   JSONObject profile=Rm64ClassicLibrary.playerHeaderProfile();
   check(profile.getString("name").equals("房间玩家")&&!profile.has("pkPoints"),"missing wallet has no made-up score");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("INSERT INTO wallets (profile_id,stamina,coins,diamonds,pk_points) VALUES ('shared',95,230,17,42)");
   }
   Path database=root.toPath().resolve("RM-library.sqlite");
@@ -119,29 +127,42 @@ public final class RuntimeHost {
  }
  static void atomicSettings()throws Exception {
   File root=scenario();try(SQLiteDatabase db=create(root,"A")) {
+   db.execSQL("INSERT INTO settings(profile_id,scope,key,value,value_type) VALUES('shared','rm64.classic','unrelated',x'ff','blob')");
+   Rm64ClassicLibrary.ClassicSettingsSnapshot defaults=Rm64ClassicLibrary.readSettingsSnapshot();
+   check(defaults.initialized&&defaults.libraryId.equals("A")&&defaults.speed==Rm64ClassicLibrary.DEFAULT_SPEED&&defaults.roleId==0,
+         "library without matching settings retains identity and defaults");
    put(db,"rm64.classic","scroll-speed","2");put(db,"rm64.classic","judge-offset-ms","15");put(db,"rm64.classic","entry-role","1002");put(db,"rm64.papa","entry-role","1017");
    put(db,"rm64.classic","play-options","{\"superTime\":1,\"gameEffect\":2,\"mirror\":true}");put(db,"rm64.classic","play-panel","{\"widthPercent\":80,\"verticalOffsetPercent\":2,\"skin\":\"role\"}");
    try(Cursor c=db.rawQuery("PRAGMA journal_mode=WAL",null)){c.moveToFirst();}
   }
   check(Rm64ClassicLibrary.readSettingsSnapshot().roleId==1002&&Rm64PapaLibrary.selectedRole().id==1017,"converted Classic and PaPa roles can remain distinct before explicit selection");
+  try(SQLiteDatabase reader=Rm64LibrarySchema.open(root,false)){
+   for(Action begin:new Action[]{()->reader.execSQL("BEGIN DEFERRED TRANSACTION"),reader::beginTransactionNonExclusive}){
+    try{begin.run();throw new AssertionError("read-only transaction accepted");}
+    catch(SQLiteException expected){check("read-only BEGIN".equals(expected.getMessage()),"read-only transaction guard");}
+   }
+  }
   SQLiteDatabase.afterSettingRead=()->{try(SQLiteDatabase writer=SQLiteDatabase.openDatabase(new File(root,"RM-library.sqlite").getPath(),null,SQLiteDatabase.OPEN_READWRITE)) {
    writer.beginTransaction();writer.execSQL("UPDATE metadata SET library_id='B'");put(writer,"rm64.classic","scroll-speed","4");put(writer,"rm64.classic","judge-offset-ms","-25");put(writer,"rm64.classic","entry-role","1017");writer.setTransactionSuccessful();writer.endTransaction();
   }};
   Rm64ClassicLibrary.ClassicSettingsSnapshot s=Rm64ClassicLibrary.readSettingsSnapshot();
-  check(s.initialized&&s.libraryId.equals("A")&&s.speed==2&&s.judgeOffsetMs==15&&s.roleId==1002,"all settings and metadata retain same read transaction under concurrent write");
+  check(SQLiteDatabase.afterSettingRead==null,"concurrent writer ran during snapshot query");
+  check(s.initialized&&s.libraryId.equals("A")&&s.speed==2&&s.judgeOffsetMs==15&&s.roleId==1002,"all settings and metadata retain same statement snapshot under concurrent write");
   check(s.options.superTime==1&&s.options.gameEffect==2&&s.options.mirror&&s.panel.widthPercent==80,"snapshot contains effects and panel");
   s=Rm64ClassicLibrary.readSettingsSnapshot();check(s.libraryId.equals("B")&&s.speed==4&&s.judgeOffsetMs==-25&&s.roleId==1017,"next snapshot sees committed generation");
   check(Rm64PapaLibrary.selectedRole().id==1017,"v5 can retain deliberately different converted role values");
   Rm64ClassicLibrary.setClassicEntryRole(1002);
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){check(setting(db,"rm64.classic","entry-role").equals("1002")&&setting(db,"rm64.papa","entry-role").equals("1002"),"explicit selection synchronizes both modes");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){check(setting(db,"rm64.classic","entry-role").equals("1002")&&setting(db,"rm64.papa","entry-role").equals("1002"),"explicit selection synchronizes both modes");}
   Rm64PapaLibrary.saveOffsetMs(-35);
   check(Rm64PapaLibrary.loadOffsetMs()==-35,"PaPa uses the canonical UTF-8 offset");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(false)){check(setting(db,"rm64.papa","judge-offset-ms").equals("-35"),"PaPa offset uses the shared settings store");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)){check(setting(db,"rm64.papa","judge-offset-ms").equals("-35"),"PaPa offset uses the shared settings store");}
   SQLiteDatabase.failSettingScope="rm64.papa";
   try{Rm64ClassicLibrary.setClassicEntryRole(1017);throw new AssertionError("missing injected failure");}catch(SQLiteException expected){checks++;}
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){check(setting(db,"rm64.classic","entry-role").equals("1002")&&setting(db,"rm64.papa","entry-role").equals("1002"),"both-mode write rolls back together");put(db,"rm64.classic","scroll-speed","9");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){check(setting(db,"rm64.classic","entry-role").equals("1002")&&setting(db,"rm64.papa","entry-role").equals("1002"),"both-mode write rolls back together");put(db,"rm64.classic","scroll-speed","9");}
   ioFailure(()->Rm64ClassicLibrary.readSettingsSnapshot());
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE settings SET value=x'ff' WHERE scope='rm64.classic' AND key='scroll-speed'");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE settings SET value=x'ff' WHERE scope='rm64.classic' AND key='scroll-speed'");}
+  ioFailure(()->Rm64ClassicLibrary.readSettingsSnapshot());
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(root,true)){db.execSQL("UPDATE settings SET value=x'32',value_type='blob' WHERE scope='rm64.classic' AND key='scroll-speed'");}
   ioFailure(()->Rm64ClassicLibrary.readSettingsSnapshot());
  }
  static String hash(String id) {return Rm64ClassicLibrary.hex(Rm64ClassicLibrary.digest().digest(id.getBytes(StandardCharsets.UTF_8)));}
@@ -164,18 +185,18 @@ public final class RuntimeHost {
   check(chart.audioRoot.equals(root)&&chart.libraryId.equals("LIB-CHART")&&papa.audioRoot.equals(root)&&papa.libraryId.equals("LIB-CHART"),"catalog SELECT freezes root and metadata identity for both modes");
   check(chart.startDelayMs==0,"missing song preroll uses immediate transport");
   for(String value:new String[]{"2500","30000","30001","-1","2.5","nonnumeric"}) {
-   try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+   try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
     db.execSQL("INSERT OR REPLACE INTO song_attributes VALUES('s','play.startDelayMs',?)",new Object[]{value});
    }
    int expected=value.equals("2500")?2500:value.equals("30000")?30000:0;
    check(Rm64ClassicLibrary.chart("c").startDelayMs==expected,"song preroll attribute "+value);
   }
   Rm64ClassicLibrary.Chart delayed;
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("UPDATE song_attributes SET value='2500' WHERE song_id='s' AND key='play.startDelayMs'");
   }
   delayed=Rm64ClassicLibrary.chart("c");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("DELETE FROM song_attributes WHERE song_id='s' AND key='play.startDelayMs'");
   }
   check(delayed.startDelayMs==2500&&Rm64ClassicLibrary.chart("c").startDelayMs==0,"open round snapshot survives attribute deletion");
@@ -183,50 +204,56 @@ public final class RuntimeHost {
   Files.createDirectories(root.toPath().resolve("res"));
   Files.write(root.toPath().resolve("res/legacy.MP4"),new byte[]{1});
   Files.write(root.toPath().resolve("res/named.mp4"),new byte[]{1,2});
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("INSERT INTO media_refs(media_id,song_id,chart_id,relative_path,kind) VALUES('old','s','','res/legacy.MP4','attachment')");
   }
   check("res/legacy.MP4".equals(Rm64ClassicLibrary.backgroundVideo(chart)),"song-scoped migrated MP4 is accepted");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("INSERT INTO media_refs(media_id,song_id,relative_path,byte_length,kind) VALUES('named','s','res/named.mp4',2,'video')");
   }
   check("res/named.mp4".equals(Rm64ClassicLibrary.backgroundVideo(chart)),"verified named video wins over attachment");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("UPDATE media_refs SET byte_length=9 WHERE media_id='named'");
   }
   check("res/legacy.MP4".equals(Rm64ClassicLibrary.backgroundVideo(chart)),"bad length is rejected");
   check(chart.title.equals("display")&&chart.artist.equals("artist"),"normalized attributes consumed without title compatibility table");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("INSERT INTO playlists(playlist_id,name) VALUES('favorites','favorite')");db.execSQL("INSERT INTO playlist_members VALUES('favorites','s',7)");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("INSERT INTO playlists(playlist_id,name) VALUES('favorites','favorite')");db.execSQL("INSERT INTO playlist_members VALUES('favorites','s',7)");}
   JSONArray filters=Rm64ClassicLibrary.catalogFilters(4).getJSONArray("filters");boolean favorite=false;
   for(int n=0;n<filters.length();n++){JSONObject f=filters.getJSONObject(n);if(f.getString("id").equals("favorites"))favorite=f.getJSONArray("songIds").getString(0).equals("s");}
   check(favorite,"normalized playlist_members consumed without legacy table");
   check(Rm64ClassicLibrary.history(chart).getLong("runs")==1,"alias included before tombstone");
   String oldHash=Rm64ClassicLibrary.hex(Rm64ClassicLibrary.digest().digest("old-chart".getBytes(StandardCharsets.UTF_8)));
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("INSERT INTO deletions(deletion_id,entity_kind,identity_hash,permanent,deleted_at) VALUES('d','chart',?,1,3)",new Object[]{oldHash});}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("INSERT INTO deletions(deletion_id,entity_kind,identity_hash,permanent,deleted_at) VALUES('d','chart',?,1,3)",new Object[]{oldHash});}
   check(Rm64ClassicLibrary.history(chart).getLong("runs")==0,"original hash-only alias tombstone still honored");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET entity_id='old-chart',identity_hash='' ");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET entity_id='old-chart',identity_hash='' ");}
   check(Rm64ClassicLibrary.history(chart).getLong("runs")==0,"original explicit alias identity tombstone honored");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET entity_id=NULL,identity_hash=?",new Object[]{oldHash});}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET entity_id=NULL,identity_hash=?",new Object[]{oldHash});}
   check(Rm64ClassicLibrary.historyPage(chart,sha,"time",0).getLong("total")==0,"history page preserves same tombstone bindings");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET profile_id='other'");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET profile_id='other'");}
   check(Rm64ClassicLibrary.history(chart).getLong("runs")==1,"foreign-profile tombstone isolated");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET profile_id=NULL,entity_id='c',identity_hash='' ");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET profile_id=NULL,entity_id='c',identity_hash='' ");}
   check(Rm64ClassicLibrary.history(chart).getLong("runs")==0,"resolved chart deletion honored");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true);Cursor r=db.rawQuery("SELECT original_payload,legacy_path FROM runs",null)){r.moveToFirst();check(Arrays.equals(r.getBlob(0),new byte[]{0,(byte)255})&&r.getString(1).equals("old/path"),"history queries preserve original bytes and provenance");}
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)) {
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true);Cursor r=db.rawQuery("SELECT original_payload,legacy_path FROM runs",null)){r.moveToFirst();check(Arrays.equals(r.getBlob(0),new byte[]{0,(byte)255})&&r.getString(1).equals("old/path"),"history queries preserve original bytes and provenance");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
    db.execSQL("DELETE FROM deletions");
    db.execSQL("INSERT INTO runs(run_id,profile_id,song_id,chart_id,chart_revision,title,legacy_path,play_mode,keys,difficulty,engine_id,role_id,role_level,role_name,started_at,played_at,score,outcome,payload_hash,original_payload,run_identity_hash,song_identity_hash,chart_identity_hash) SELECT 'rp',profile_id,song_id,chart_id,chart_revision,title,legacy_path,1,0,difficulty,engine_id,role_id,role_level,role_name,started_at,played_at,score,outcome,payload_hash,original_payload,?,song_identity_hash,chart_identity_hash FROM runs WHERE run_id='r'",new Object[]{hash("rp")});
    db.execSQL("INSERT INTO identity_aliases(run_id,original_scope,resolved_scope,original_payload) VALUES('rp','original',?,x'00ff')",new Object[]{"s\np\n"+sha+"\n1/0/0"});
   }
   check(Rm64PapaLibrary.history(papa).getLong("runs")==1,"PaPa alias included");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("INSERT INTO deletions(deletion_id,entity_kind,identity_hash,permanent,deleted_at) VALUES('d','chart',?,1,3)",new Object[]{oldHash});}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("INSERT INTO deletions(deletion_id,entity_kind,identity_hash,permanent,deleted_at) VALUES('d','chart',?,1,3)",new Object[]{oldHash});}
   check(Rm64PapaLibrary.history(papa).getLong("runs")==0,"PaPa original hash-only tombstone honored");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET profile_id='other'");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET profile_id='other'");}
   check(Rm64PapaLibrary.history(papa).getLong("runs")==1,"PaPa profile isolation retained");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET profile_id=NULL,entity_id='p',identity_hash=''");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET profile_id=NULL,entity_id='p',identity_hash=''");}
   check(Rm64PapaLibrary.history(papa).getLong("runs")==0,"PaPa target tombstone honored");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(true)){db.execSQL("UPDATE deletions SET entity_kind='run',entity_id=NULL,identity_hash=?",new Object[]{hash("rp")});}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)){db.execSQL("UPDATE deletions SET entity_kind='run',entity_id=NULL,identity_hash=?",new Object[]{hash("rp")});}
   check(Rm64PapaLibrary.history(papa).getLong("runs")==0&&Rm64ClassicLibrary.history(chart).getLong("runs")==1,"hash-only run deletion is scoped to one immutable run");
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(root,true)){db.execSQL("UPDATE metadata SET library_id='OTHER'");}
+  ioFailure(()->Rm64ClassicLibrary.historyPage(chart,sha,"time",0));
+  for(Action read:new Action[]{()->Rm64ClassicLibrary.history(chart),()->Rm64PapaLibrary.history(papa)}){
+   try{read.run();throw new AssertionError("accepted stale chart identity");}
+   catch(JSONException expected){check(expected.getCause() instanceof IOException,"reject foreign history");}
+  }
   Environment.external=new File(work,"different-root");
   check(chart.audioRoot.equals(root)&&chart.libraryId.equals("LIB-CHART"),"chart identity does not follow later location changes");
  }
@@ -239,9 +266,22 @@ public final class RuntimeHost {
   Method write=Rm64LibraryImport.class.getDeclaredMethod("writeLibrary",Activity.class,Map.class,type);write.setAccessible(true);
   write.invoke(null,activity,media,a);check(new File(root,"RM-library.sqlite").isFile(),"empty import initializes canonical v5");
   check(Files.size(root.toPath().resolve(".nomedia"))==0,"single-song import publishes a marked v5 root");
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(false)){check(db.getVersion()==5&&count(db,"songs")==1&&count(db,"charts")==1,"actual import persists v5 current rows");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)){check(db.getVersion()==5&&count(db,"songs")==1&&count(db,"charts")==1,"actual import persists v5 current rows");}
   write.invoke(null,activity,media,a);
-  try(SQLiteDatabase db=Rm64LibrarySchema.open(false)){check(count(db,"songs")==1&&count(db,"charts")==1,"same package import idempotent");}
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)){check(count(db,"songs")==1&&count(db,"charts")==1,"same package import idempotent");}
+  File zip=stage.resolve("sdk.zip").toFile();
+  try(java.util.zip.ZipOutputStream out=new java.util.zip.ZipOutputStream(Files.newOutputStream(zip.toPath()))){
+   out.putNextEntry(new java.util.zip.ZipEntry("audio.mp3"));out.write(audioBytes);out.closeEntry();
+   out.putNextEntry(new java.util.zip.ZipEntry("track_Papa_Easy.mde"));out.write(chartBytes);out.closeEntry();
+  }
+  try{Rm64LibraryImport.importStagedZip(activity,zip);throw new AssertionError("staged import stole the active picker");}
+  catch(IOException busy){check(Rm64LibraryImport.busy(),"staged import respects active picker");}
+  Rm64LibraryImport.onActivityResult(activity.lastRequest,0,null);
+  Rm64LibraryImport.importStagedZip(activity,zip);
+  check(Rm64LibraryImport.status().startsWith("ready"),"staged ZIP shares the import receipt");
+  try(SQLiteDatabase db=Rm64LibrarySchema.open(root,false)){
+   check(count(db,"songs")==1&&count(db,"charts")==1,"staged ZIP and picker share song identity");
+  }
   Method publish=Rm64LibraryImport.class.getDeclaredMethod("publishMedia",Path.class,type);publish.setAccessible(true);Path broken=stage.resolve("broken.mp3");Files.write(broken,new byte[]{9});
   try{publish.invoke(null,broken,a);throw new AssertionError("corrupt existing media accepted");}catch(InvocationTargetException error){check(error.getCause() instanceof IOException,"media conflict observable");}
   check(Arrays.equals(Files.readAllBytes(broken),new byte[]{9}),"corrupt target preserved rather than silently overwritten");
@@ -249,7 +289,7 @@ public final class RuntimeHost {
  }
  public static void main(String[] args)throws Exception {
   work=new File(args[0]).getCanonicalFile();Files.createDirectories(work.toPath());activity=new Activity();activity.files=new File(work,"private");activity.cache=new File(work,"cache");Files.createDirectories(activity.files.toPath());Files.createDirectories(activity.cache.toPath());activity.assets.root=new File(args[1]);GlobalObject.activity=activity;
-  noLibraryAndAuthorization();mediaMarkers();headersAndErrors();roomHeaderProfile();atomicSettings();chartAndHistory();importAndMedia();
+  noLibraryAndAuthorization();mediaMarkers();explicitRoot();headersAndErrors();roomHeaderProfile();atomicSettings();chartAndHistory();importAndMedia();
   for (int i=2;i<args.length;i++) {
    File root=new File(args[i]).getCanonicalFile();
    try (SQLiteDatabase db=Rm64LibrarySchema.open(root,false)) {

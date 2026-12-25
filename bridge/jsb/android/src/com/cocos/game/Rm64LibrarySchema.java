@@ -25,10 +25,6 @@ final class Rm64LibrarySchema {
         Failure(String code, String message) { super(message); this.code = code; }
     }
 
-    static SQLiteDatabase open(boolean write) throws IOException {
-        return open(Rm64LibraryLocation.root(), write);
-    }
-
     static SQLiteDatabase open(File root, boolean write) throws IOException {
         File database = new File(root, DATABASE);
         if (!root.equals(root.getCanonicalFile()) || !database.equals(database.getCanonicalFile()))

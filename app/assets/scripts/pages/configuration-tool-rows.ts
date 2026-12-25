@@ -183,17 +183,15 @@ export function configurationToolRows(route: ConfigurationRoute): ConfigurationR
         });
     });
     return [
-        { id: 'apply-refresh', title: '刷新率档位',
-            text: status ? '实测 ' + status.measuredHz + ' Hz · 目标 ' + status.targetFps + ' fps' : '', wide: true,
-            buttons: [0, 120, 144, 165].map(rate => ({
-                text: (t.rateDraft === rate ? '✓ ' : '') + (rate ? rate + ' Hz' : '自动最高'),
-                enabled: !!status, run: () => { t.rateDraft = rate; },
-            })) },
+        { id: 'apply-refresh', title: '目标帧率（FPS）', wide: true,
+            text: status ? '0 自动最高 · 当前屏幕 ' + status.measuredHz + ' Hz · 运行目标 ' + status.targetFps + ' FPS' : '',
+            field: { ...field(t.rateDraft ?? '', value => { t.rateDraft = value; }, 10, true), enabled: !!status },
+            buttons: [{ text: '恢复自动最高', enabled: !!status, run: () => { t.rateDraft = '0'; } }] },
         { id: 'apply-library', title: '曲库索引',
             text: status?.ready ? '当前曲库修订 ' + status.catalogRevision : status?.libraryError || '无可用曲库',
             buttons: [{ text: '刷新状态', run: () => { void t.refresh(); } }] },
         { id: 'apply-restart', title: '应用与重启', text: status?.message ?? '',
-            buttons: [{ text: '应用刷新率并重启', enabled: !!status, run: () => save(false) },
+            buttons: [{ text: '应用帧率并重启', enabled: !!status, run: () => save(false) },
                 { text: '应用全部并重启', enabled: !!status, run: () => save(true) }] },
     ];
 }

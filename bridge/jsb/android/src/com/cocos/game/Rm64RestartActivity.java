@@ -2,6 +2,7 @@ package com.cocos.game;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Process;
@@ -12,13 +13,19 @@ import java.util.List;
 
 /** Foreground helper in its own process, registered as a private Activity. */
 public final class Rm64RestartActivity extends Activity {
+    private static final String EXTRA_PID = "com.rmengine64.rm64.RESTART_PID";
+
+    static Intent intent(Context context) {
+        return new Intent(context, Rm64RestartActivity.class).putExtra(EXTRA_PID, Process.myPid());
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         TextView status = new TextView(this);
         status.setGravity(Gravity.CENTER);
         status.setText("正在重启 RM64");
         setContentView(status);
-        int pid = getIntent().getIntExtra(Rm64ConfigurationApply.EXTRA_PID, 0);
+        int pid = getIntent().getIntExtra(EXTRA_PID, 0);
         new Thread(() -> {
             if (pid <= 0 || pid == Process.myPid() || !ownsMain(pid)) {
                 runOnUiThread(() -> status.setText("无法确认 RM64 主进程，按返回键继续"));

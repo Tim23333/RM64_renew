@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
+import { libraryPort, platformPort } from '../assets/scripts/pages/platform-port.ts';
 
 const ownerSource = readFileSync(new URL('../assets/scripts/round-owner.ts', import.meta.url), 'utf8');
 const RoundOwner = new Function(stripTypeScriptTypes(ownerSource.replace('export class RoundOwner', 'class RoundOwner'), { mode: 'transform' }) + '\nreturn RoundOwner;')();
@@ -12,10 +13,10 @@ const source = readFileSync(new URL('../assets/scripts/LaunchSmoke.ts', import.m
 const declaration = source.slice(source.indexOf('const { ccclass } = _decorator;'))
     .replace(/^@ccclass\('Rm64LaunchSmoke'\)\r?\n/m, '')
     .replace('export class LaunchSmoke', 'class LaunchSmoke');
-const loadLaunch = new Function('_decorator', 'NATIVE', 'Component', 'director', 'Director', 'isValid',
-    'ClassicPlayArt', 'ConfigurationArt', 'OnlineView', 'RoundOwner', 'ClassicPauseView', 'ConfigurationAvatar', stripTypeScriptTypes(declaration, { mode: 'transform' }) + '\nreturn LaunchSmoke;');
+const loadLaunch = new Function('libraryPort', 'platformPort', 'callAndroid', '_decorator', 'NATIVE', 'Component', 'director', 'Director', 'isValid',
+    'ClassicPlayArt', 'ConfigurationArt', 'OnlineView', 'RoundOwner', 'ClassicPauseView', 'ConfigurationAvatar', 'papaPort', stripTypeScriptTypes(declaration, { mode: 'transform' }) + '\nreturn LaunchSmoke;');
 
-function fixture() {
+function fixture(papaPort) {
     const frames = new Set();
     const director = {
         once: (_, callback, owner) => frames.add({ callback, owner }),
@@ -30,11 +31,12 @@ function fixture() {
         online: Promise.withResolvers(),
     };
     const released = [];
-    const LoadedLaunch = loadLaunch({}, false, class {}, director, { EVENT_AFTER_DRAW: 'draw' },
+    const LoadedLaunch = loadLaunch(libraryPort, platformPort, () => assert.fail('web boot touched JSB'),
+        {}, false, class {}, director, { EVENT_AFTER_DRAW: 'draw' },
         value => value.alive !== false,
         { load: async () => ({ dispose: () => released.push('play') }) },
         { load: () => load.configuration.promise },
-        { create: () => load.online.promise }, RoundOwner, class {}, class {});
+        { create: () => load.online.promise }, RoundOwner, class {}, class {}, papaPort);
     const launch = new LoadedLaunch();
     const view = name => ({ load: async () => {}, dispose: () => released.push(name) });
     const pages = [];
@@ -259,4 +261,72 @@ test('ordinary Classic then PaPa BACK releases each current mode and exposes the
     fx.launch.back();
     assert.deepEqual(events.slice(-4), ['papa-close', 'papa-destroy', 'resize', 'modes']);
     assert.equal(fx.launch.modePickerVisible, true);
+});
+
+test('本地选谱复用大厅和模式路由，选歌时允许切换键数和星动，不打断当前对局', () => {
+    const { launch } = fixture(() => ({ catalog: () => [{id:'papa-chart'}] }));
+    const trace = [];
+    launch.state = {page:'lobby'};
+    launch.port = {catalog: keys => [{id:'chart-' + keys,keys}]};
+    launch.menuCue = () => {};
+    launch.presentClassic = () => {};
+    launch.back = () => {
+        trace.push('back');
+        launch.roundOwner.release();
+    };
+    launch.navigate = action => {
+        trace.push(action);
+        if (action === 'modes') launch.state = {page:'modes'};
+        else if (action === 'papa') launch.roundOwner.openPapa({
+            selectChart(id) { this.sceneState = { phase:'loading', chartId:id }; return true; },
+            shutdown() {},
+        });
+        else launch.roundOwner.classic({
+            keys: Number(action.at(-1)), page:'catalog', session:{}, dispose() {},
+            selectById(id) { this.detail = {id}; this.page = 'detail'; return true; },
+        });
+    };
+    assert.equal(launch.selectChart({mode:'classic',keys:4,id:'chart-6'}),'chart_not_found');
+    assert.deepEqual(trace,[]);
+    assert.equal(launch.selectChart({mode:'classic',id:'chart-6'}),undefined);
+    assert.deepEqual(trace,['modes','classic-6']);
+    assert.equal(launch.sceneState().chartId,'chart-6');
+    assert.equal(launch.selectChart({mode:'papa',id:'papa-chart'}),'return_to_catalog');
+    launch.route.page = 'catalog';
+    assert.equal(launch.selectChart({mode:'classic',keys:4,id:'chart-4'}),undefined);
+    assert.equal(launch.sceneState().keys,4);
+    launch.route.page = 'round';
+    launch.route.packet = {state:'result',roundId:1945,recordState:'saved',
+        core:{result:{outcome:0,score:123},stats:{score:66}}};
+    assert.deepEqual(launch.sceneState(),{page:'round',mode:'classic',phase:'result',keys:4,chartId:'chart-4',
+        roundId:1945,score:123,outcome:0,recordState:'saved'});
+    assert.equal(launch.selectChart({mode:'papa',id:'papa-chart'}),'return_to_catalog');
+    launch.route.page = 'catalog';
+    assert.equal(launch.selectChart({mode:'papa',id:'papa-chart'}),undefined);
+    assert.deepEqual(launch.sceneState(),{page:'papa',mode:'papa',phase:'loading',chartId:'papa-chart'});
+    launch.papa.sceneState = {phase:'catalog'};
+    assert.equal(launch.selectChart({mode:'classic',id:'chart-5'}),undefined);
+    assert.deepEqual(trace,['modes','classic-6','back','classic-4','back','papa','back','classic-5']);
+});
+
+test('在线和 PK 页面、配置弹窗和未结束的异步操作均拒绝本地选谱', () => {
+    const {launch} = fixture();
+    launch.port = {catalog: () => assert.fail('blocked routes must not read local library')};
+    const blocked = () => assert.equal(launch.selectChart({mode:'classic',id:'local'}),'return_to_catalog');
+    launch.state = {page:'lobby'};
+    launch.pkRoute = { page:'rooms' };
+    blocked();
+    launch.pkRoute = undefined;
+    launch.configuration = {visible:true,page:'library'};
+    blocked();
+    launch.configuration = undefined;
+    launch.state = {page:'modes'};
+    launch.onlineRoute = {page:'catalog'};
+    blocked();
+    launch.onlineRoute = undefined;
+    launch.loadingOnline = true;
+    blocked();
+    launch.loadingOnline = false;
+    launch.selection.overlayVisible = true;
+    blocked();
 });

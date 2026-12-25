@@ -4,25 +4,17 @@ import android.content.Context;
 import java.io.IOException;
 
 final class Rm64Online {
-    static void reconcilePkWallet(PlayAccess owner) {}
-
-    static final class PlayAccess {
-        final Context context;
-        final Rm64OnlineHttp transport;
-        final Rm64OnlineHttp.Meta capabilities = new Rm64OnlineHttp.Meta();
-        final String server, user, installationId;
-        final String clientVersion = "0.509";
+    static final class PlayAccess extends Rm64PkAccess {
+        final java.util.concurrent.CountDownLatch reconciled = new java.util.concurrent.CountDownLatch(1);
         boolean active = true;
 
         PlayAccess(Context context, Rm64OnlineHttp transport, String server, String user, String installationId) {
-            this.context = context;
-            this.transport = transport;
-            this.server = server;
-            this.user = user;
-            this.installationId = installationId;
+            super(context, transport, new Rm64OnlineHttp.Meta(), server, user, "0.509", installationId);
         }
 
-        String access() throws IOException {
+        @Override void reconcilePkWallet() { reconciled.countDown(); }
+
+        @Override String access() throws IOException {
             if (!active) throw new IOException("owner_changed");
             return "host_access";
         }

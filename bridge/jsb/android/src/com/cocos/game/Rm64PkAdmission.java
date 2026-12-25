@@ -25,18 +25,18 @@ final class Rm64PkAdmission {
     // Coordinate claim with journal transitions, never with network or wallet work.
     private static final Object JOURNAL = new Object();
 
-    private final Rm64Online.PlayAccess owner;
+    private final Rm64PkAccess owner;
     private final SharedPreferences preferences;
     private final String key;
 
-    private Rm64PkAdmission(Rm64Online.PlayAccess owner) throws IOException {
+    private Rm64PkAdmission(Rm64PkAccess owner) throws IOException {
         owner.access();
         this.owner = owner;
         this.preferences = owner.context.getSharedPreferences(STORE, Context.MODE_PRIVATE);
         this.key = Rm64LocalRun.identityHash(owner.server + "\n" + owner.user + "\n" + owner.installationId);
     }
 
-    static JSONObject start(Rm64Online.PlayAccess owner, int roomId) throws IOException, JSONException {
+    static JSONObject start(Rm64PkAccess owner, int roomId) throws IOException, JSONException {
         if (!supportedRoom(roomId)) throw error("pk_room_unsupported");
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         JSONObject journal = admission.read();
@@ -61,13 +61,13 @@ final class Rm64PkAdmission {
         return admission.advance(journal, wallet);
     }
 
-    static JSONObject poll(Rm64Online.PlayAccess owner) throws IOException, JSONException {
+    static JSONObject poll(Rm64PkAccess owner) throws IOException, JSONException {
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         JSONObject journal = admission.read();
         return journal == null ? idle() : admission.advance(journal);
     }
 
-    static JSONObject cancel(Rm64Online.PlayAccess owner) throws IOException, JSONException {
+    static JSONObject cancel(Rm64PkAccess owner) throws IOException, JSONException {
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         JSONObject journal;
         synchronized (JOURNAL) {
@@ -79,7 +79,7 @@ final class Rm64PkAdmission {
     }
 
     /** Claim an unopened, recently received match without making any network request. */
-    static Rm64PkRun claim(Rm64Online.PlayAccess owner, String matchId) throws IOException, JSONException {
+    static Rm64PkRun claim(Rm64PkAccess owner, String matchId) throws IOException, JSONException {
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         synchronized (JOURNAL) {
             JSONObject journal = admission.read();
@@ -107,7 +107,7 @@ final class Rm64PkAdmission {
     }
 
     /** After owning a matched cancellation durably, retain its admission only for wallet reconciliation. */
-    static void handoff(Rm64Online.PlayAccess owner, String matchId) throws IOException, JSONException {
+    static void handoff(Rm64PkAccess owner, String matchId) throws IOException, JSONException {
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         synchronized (JOURNAL) {
             if (matchId == null) throw error("pk_match_identity");
@@ -120,7 +120,7 @@ final class Rm64PkAdmission {
     }
 
     /** Reconcile settlements for the original wallets of matches handed to another owner. */
-    static JSONObject reconcile(Rm64Online.PlayAccess owner) throws IOException, JSONException {
+    static JSONObject reconcile(Rm64PkAccess owner) throws IOException, JSONException {
         Rm64PkAdmission admission = new Rm64PkAdmission(owner);
         String prefix = admission.archivedKey("");
         List<String> records = new ArrayList<>();

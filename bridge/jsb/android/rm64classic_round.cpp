@@ -18,7 +18,7 @@
 // generation, times, counters, status and other enum fields are JSON numbers.
 // rate is the playback multiplier (ABI numerator / 2); normal play is 1.
 // notes: [id, chartUs, holdDurationUs, kind, chain, lane, slideTarget, state,
-//         originalFlag, previousId, nextId, hiddenAfterHoldCompletion, hiddenAfterTapHit, hiddenByFold].
+//         originalFlag, previousId, nextId, hiddenAfterHoldCompletion, hiddenAfterTapHit, hiddenByFold, grayNote].
 // Absent chain links are -1.
 // Stock window: [judgeUs - 300000, judgeUs + 2200000]. Custom travel can extend it.
 // a Hold whose body crosses the window is retained. IDs are core IDs, never
@@ -28,7 +28,7 @@
 // foldKeyLanes: static green keys for accepted nonterminal folds.
 // events: [sequence, chartUs, noteId, phase, rawGrade, secondaryGrade, finalGrade,
 //          rawDistanceMs, lane, contactId, segment, flags, carrierFlag,
-//          sourceStampUs, sourceOrdinal]. Absent contact/source fields are -1;
+//          sourceStampUs, sourceOrdinal, consumedSkills]. Absent contact/source fields are -1;
 // flags remain authoritative (a real source timestamp can be zero).
 // events are drained through the C cursor, committed only after NewStringUTF
 // succeeds. Snapshot command 0 drains events but never advances the timeline.
@@ -212,7 +212,17 @@ std::string packet(rm64_classic_session* handle, rm64_classic_status status, uin
         out << '}';
     }
 
-    out << ",\"notes\":[";
+    out << ",\"holdEffects\":[";
+    rm64_classic_hold_effects holds{};
+    checked("hold effects", rm64_classic_get_hold_effects(handle, &holds), round);
+    for (uint32_t i = 0; i < holds.count; ++i) {
+        const auto& hold = holds.effects[i];
+        if (i != 0) out << ',';
+        out << '[' << hold.note_id << ',' << hold.lane << ',' << hold.started_us << ']';
+    }
+    // Java consumes the metadata above and forwards the rendering payload
+    // verbatim. The newline is JSON whitespace and marks the split for ClassicFrame.
+    out << "],\n\"notes\":[";
     bool first = true;
     std::array<rm64_classic_note, 128> page{};
     std::vector<rm64_classic_note> visible;
@@ -262,15 +272,7 @@ std::string packet(rm64_classic_session* handle, rm64_classic_status status, uin
     out << ",\"foldKeyLanes\":";
     checked("fold key lanes", rm64_classic_get_fold_key_lane_mask(handle, &lane_mask), round);
     write_lanes(lane_mask);
-    out << ",\"holdEffects\":[";
-    rm64_classic_hold_effects holds{};
-    checked("hold effects", rm64_classic_get_hold_effects(handle, &holds), round);
-    for (uint32_t i = 0; i < holds.count; ++i) {
-        const auto& hold = holds.effects[i];
-        if (i != 0) out << ',';
-        out << '[' << hold.note_id << ',' << hold.lane << ',' << hold.started_us << ']';
-    }
-    out << "],\"events\":[";
+    out << ",\"events\":[";
     first = true;
     std::array<rm64_classic_event, 128> events{};
     while (cursor < s.latest_event) {
@@ -333,7 +335,7 @@ void guarded(JNIEnv* env, jlong round, Action action) {
 } // namespace
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_cocos_game_Rm64ClassicRound_roleDefinitionNative(JNIEnv* env, jclass, jint id) {
+Java_com_cocos_game_Rm64ClassicProbe_roleDefinitionNative(JNIEnv* env, jclass, jint id) {
     using namespace rm64::classic;
     jstring output = nullptr;
     guarded(env, 0, [&] {

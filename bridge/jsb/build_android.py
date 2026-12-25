@@ -213,6 +213,9 @@ def configure_packaging(app: Path, out: Path, stage: Path, identity: dict, *, re
     if source.count(create) != 1:
         raise ValueError("cannot install the Back callback in the Creator activity")
     dev = identity["profile"] == "dev"
+    if dev:
+        for name in ("Rm64DevApi.java", "Rm64DevTouch.java", "Rm64DevReplay.java"):
+            shutil.copyfile(stage / "bridge/jsb/android/dev" / name, java / name)
     source = source.replace(create, create + "\n        Rm64MenuAudio.attach(this);"
                             "\n        Rm64MenuAudio.setEnabled(true, true);"
                             "\n        Rm64MenuAudio.setMenu(true);"

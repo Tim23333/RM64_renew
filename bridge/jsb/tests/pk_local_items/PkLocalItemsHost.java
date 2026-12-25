@@ -80,7 +80,7 @@ public final class PkLocalItemsHost {
             fails("pk_local_item_unsupported", () -> restarted.buy(buy));
         }
         funds(25, 3, 4, 4);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor rowsInLedger = db.rawQuery("SELECT cost,before_coins-after_coins,before_diamonds-after_diamonds,"
                  + "reward FROM wallet_ledger WHERE kind='rm64_pk_local_item' ORDER BY cost", null)) {
             int[][] costs = {{6, 0, 6}, {10, 10, 0}, {15, 15, 0}, {50, 50, 0}};
@@ -103,7 +103,7 @@ public final class PkLocalItemsHost {
         check(!disabled.getBoolean("active") && !disabled.getBoolean("enabled"), "insufficient has no activation");
         check(owner.finishedIds().length == 0, "no successful purchase from a rejection");
         funds(9, 5, 0, 0);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE wallets SET coins=coins+1,diamonds=diamonds+1,revision=revision+1");
         }
         status(owner.buy(7), "applied");
@@ -140,7 +140,7 @@ public final class PkLocalItemsHost {
         Environment.external = original;
         status(owner.buy(7), "applied");
         funds(90, 6, 1, 1);
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE metadata SET library_id='new-library-same-path' WHERE id=1");
         }
         fails("pk_local_items_binding_mismatch", () -> owner.choices(null));
@@ -189,7 +189,7 @@ public final class PkLocalItemsHost {
 
         Rm64ClassicItemStore valid = open(wallet, RUN);
         status(valid.buy(7), "applied");
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE wallet_ledger SET after_coins=after_coins+1");
         }
         fails("pk_local_item_receipt_conflict", () -> valid.finishedIds());
@@ -281,7 +281,7 @@ public final class PkLocalItemsHost {
 
         Environment.external = original;
         check(Arrays.equals(first.finishedIds(), new int[]{1}), "original root restores its paid item");
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.execSQL("UPDATE metadata SET library_id='changed-at-same-root' WHERE id=1");
         }
         fails("classic_local_items_binding_mismatch", () -> first.buy(7));
@@ -298,7 +298,7 @@ public final class PkLocalItemsHost {
         String walletScope = "rm64-pk-wallet-v1";
         String walletKey = "identity/ae0d54d1f908a6be621f5e0e17236b3db76322a4ad8e7ae67f9b310f40b7bc1b/" + INSTALL;
         String existingProof = "e8156df37a76601eb27040c8e7a94d66980d922149b70e62d0447ef4c7f8dd70";
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             // Fixed operation and hash for the original implementation on base 84fb71c.
             setting(db, walletScope, walletKey, id(60));
             setting(db, pkScope, key, binding);
@@ -312,7 +312,7 @@ public final class PkLocalItemsHost {
         check(Arrays.equals(pk.finishedIds(), new int[]{2}), "older PK receipt reads without rewrite");
         funds(90, 6, 1, 1);
         status(pk.buy(5), "applied");
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT kind,payload_hash FROM wallet_ledger WHERE operation_id=?",
                  new String[]{pkScope + "/" + key + "/5"})) {
             check(row.moveToFirst() && "rm64_pk_local_item".equals(row.getString(0))
@@ -333,7 +333,7 @@ public final class PkLocalItemsHost {
     }
 
     private static void noSettings() throws Exception {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT count(*) FROM settings", null)) {
             check(row.moveToFirst() && row.getLong(0) == 0, "ordinary items never create settings or PK identities");
         }
@@ -366,7 +366,7 @@ public final class PkLocalItemsHost {
     }
 
     private static void funds(int coins, int diamonds, int revision, int operations) throws Exception {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor row = db.rawQuery("SELECT coins,diamonds,revision,stamina,pk_points,"
                      + "(SELECT count(*) FROM wallet_ledger) FROM wallets", null)) {
             check(row.moveToFirst() && row.getInt(0) == coins && row.getInt(1) == diamonds

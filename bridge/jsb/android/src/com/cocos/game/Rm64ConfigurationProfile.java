@@ -64,6 +64,15 @@ public final class Rm64ConfigurationProfile {
         Context context = activity.getApplicationContext();
         try {
             switch (action) {
+                case "profile.preview":
+                    // The lobby works before storage consent or the first library import.
+                    try {
+                        return new JSONObject().put("profile", read(context).json);
+                    } catch (Rm64LibrarySchema.Failure failure) {
+                        if ("storage_permission_required".equals(failure.code)
+                                || "library_not_initialized".equals(failure.code)) return new JSONObject();
+                        throw failure;
+                    }
                 case "profile.get":
                     return read(context).json;
                 case "profile.name":
@@ -132,7 +141,7 @@ public final class Rm64ConfigurationProfile {
 
     private static Profile read(Context context) throws Exception {
         Profile profile;
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false)) {
             profile = snapshot(context, db);
         }
         pruneProjection(context, profile.avatar);
@@ -142,7 +151,7 @@ public final class Rm64ConfigurationProfile {
     // Only the fixed column names at the call sites are accepted, never input from the bridge.
     private static JSONObject update(Context context, String column, Object value, Pick owner) throws Exception {
         Profile saved;
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.beginTransaction();
             try {
                 if (owner != null) {
@@ -291,7 +300,7 @@ public final class Rm64ConfigurationProfile {
             });
         }
         // Always delivered through the UI looper, including picker and crop cancellation.
-        Ui.MAIN.post(Rm64ConfigurationTools::notifyChanged);
+        Ui.MAIN.post(Rm64ConfigurationEvents::changed);
     }
 
     private static boolean canShow(Activity activity) {

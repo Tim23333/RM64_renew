@@ -36,6 +36,7 @@ export class SelectionView {
 
     constructor(private readonly parent: Node) {}
 
+    get overlayVisible(): boolean { return !!this.overlay; }
     get ready(): boolean { return this.art !== undefined && this.levelArt !== undefined; }
     async load(): Promise<void> {
         [this.art, this.levelArt] = await Promise.all([

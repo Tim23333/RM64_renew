@@ -30,9 +30,9 @@ const SELECTED = new Color(25, 112, 198);
 const GOLD = new Color(255, 223, 122);
 const LIGHT = new Color(95, 183, 255);
 const NOTES: readonly RoundNote[] = [
-    [1, 640_000, 490_000, 2, 0, 1, 1, 0, 0, -1, -1, false, false, false],
-    [2, 370_000, 0, 1, 0, 2, 2, 0, 0, -1, -1, false, false, false],
-    [3, 250_000, 0, 1, 0, 3, 3, 0, 0, -1, -1, false, false, false],
+    [1, 640_000, 490_000, 2, 0, 1, 1, 0, 0, -1, -1, false, false, false, false],
+    [2, 370_000, 0, 1, 0, 2, 2, 0, 0, -1, -1, false, false, false, false],
+    [3, 250_000, 0, 1, 0, 3, 3, 0, 0, -1, -1, false, false, false, false],
 ];
 
 export class ClassicPanelView {

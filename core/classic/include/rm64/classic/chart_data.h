@@ -1,6 +1,7 @@
 #ifndef RM64_CLASSIC_CHART_DATA_H
 #define RM64_CLASSIC_CHART_DATA_H
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -52,6 +53,7 @@ public:
     [[nodiscard]] ChartTime duration_us() const noexcept { return duration_us_; }
     [[nodiscard]] const std::vector<std::uint8_t>& source_bytes() const noexcept { return source_bytes_; }
     [[nodiscard]] const std::vector<TempoPoint>& tempos() const noexcept { return tempos_; }
+    [[nodiscard]] bool tempos_ordered() const noexcept { return tempos_ordered_; }
     [[nodiscard]] const std::vector<ChartNote>& notes() const noexcept { return notes_; }
     // Scheduling uses time order. Link IDs always address the original file order.
     [[nodiscard]] const std::vector<NoteId>& time_order() const noexcept { return time_order_; }
@@ -72,12 +74,16 @@ private:
     ChartData(ChartSelection selection, ChartTime duration_us, std::vector<std::uint8_t> source_bytes,
               std::vector<TempoPoint> tempos, std::vector<ChartNote> notes, std::vector<NoteId> time_order)
         : selection_(selection), duration_us_(duration_us), source_bytes_(std::move(source_bytes)),
-          tempos_(std::move(tempos)), notes_(std::move(notes)), time_order_(std::move(time_order)) {}
+          tempos_(std::move(tempos)),
+          tempos_ordered_(std::is_sorted(tempos_.begin(), tempos_.end(), [](const auto& a, const auto& b) {
+              return a.time_us < b.time_us;
+          })), notes_(std::move(notes)), time_order_(std::move(time_order)) {}
 
     ChartSelection selection_;
     ChartTime duration_us_;
     std::vector<std::uint8_t> source_bytes_;
     std::vector<TempoPoint> tempos_;
+    bool tempos_ordered_;
     std::vector<ChartNote> notes_;
     std::vector<NoteId> time_order_;
 };

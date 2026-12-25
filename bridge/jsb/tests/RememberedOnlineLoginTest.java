@@ -4,16 +4,26 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.lang.reflect.Constructor;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Queue;
+import org.json.JSONArray;
+import com.cocos.game.Rm64OnlineCredentials.Session;
+import com.cocos.game.Rm64OnlineCredentials.Remembered;
+import com.cocos.lib.CocosHelper;
+import com.cocos.lib.JsbBridge;
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.Proxy;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
 
-import static com.cocos.game.HttpCoverTest.*;
+import static com.cocos.game.Rm64OnlineRequests.json;
 
 public final class RememberedOnlineLoginTest {
     private static final String PASSWORD = "fixture-only-password";
@@ -21,20 +31,107 @@ public final class RememberedOnlineLoginTest {
     private static final String ROTATED_REFRESH = repeat('d', 43);
     private static final String REFRESH_PATH = "/api/v2/auth/refresh", ENTER_PATH = "/api/v2/auth/enter";
     private static final long EPOCH = 17;
-    private static final Class<?> REMEMBERED;
-    private static final Class<?> SESSION;
-    private static final Method RECOVER;
+    private static final String ROOT = "http://127.0.0.1:18762";
+    private static final String ID = "00000000-0000-4000-8000-000000000001";
+    private static final String VERSION = "00000000-0000-4000-8000-000000000002";
+    private static final String SONG = "00000000-0000-4000-8000-000000000003";
+    private static final String REFRESH = repeat('r', 43);
+    private static final Queue<Response> responses = new ArrayDeque<>();
+    private static Connection last;
+    private static int passed;
 
-    static {
+    private interface Action { void run() throws Exception; }
+
+    private static void check(boolean condition, String reason) {
+        if (!condition) throw new AssertionError(reason);
+    }
+
+    private static void test(String label, Action action) throws Exception {
+        action.run();
+        check(responses.isEmpty(), "unused reply in " + label);
+        passed++;
+    }
+
+    private static void fails(String code, Action action) throws Exception {
         try {
-            REMEMBERED = Class.forName("com.cocos.game.Rm64Online$Remembered");
-            SESSION = Class.forName("com.cocos.game.Rm64Online$Session");
-            RECOVER = Rm64Online.class.getDeclaredMethod("recoverSession", REMEMBERED, Rm64OnlineHttp.class,
-                    String.class, JSONObject.class, boolean.class, Rm64OnlineAccount.class, long.class, long.class);
-            RECOVER.setAccessible(true);
-        } catch (ReflectiveOperationException failure) {
-            throw new ExceptionInInitializerError(failure);
+            action.run();
+            throw new AssertionError("missing expected rejection");
+        } catch (Rm64OnlineHttp.Failure expected) {
+            check(code.equals(expected.code), "wrong failure code");
         }
+    }
+
+    private static String repeat(char c, int count) {
+        char[] chars = new char[count];
+        Arrays.fill(chars, c);
+        return new String(chars);
+    }
+
+    private static final class Response {
+        final String path, body;
+        int status = 200;
+        Response(String path, String body) { this.path = path; this.body = body; }
+    }
+
+    private static final class Connection extends HttpURLConnection {
+        final Response reply = responses.remove();
+        final ByteArrayOutputStream sent = new ByteArrayOutputStream();
+
+        Connection(URL url) {
+            super(url);
+            check(url.toString().equals(ROOT + reply.path), "unexpected request");
+            last = this;
+        }
+        @Override public void disconnect() {}
+        @Override public void connect() {}
+        @Override public boolean usingProxy() { return false; }
+        @Override public int getResponseCode() {
+            check(!getInstanceFollowRedirects() && !getUseCaches(), "auth redirects and caching disabled");
+            check(getRequestProperty("Authorization") == null, "no bearer on authentication");
+            check("identity".equals(getRequestProperty("Accept-Encoding")), "wire encoding");
+            return reply.status;
+        }
+        @Override public ByteArrayOutputStream getOutputStream() { return sent; }
+        @Override public String getContentType() { return "application/json"; }
+        @Override public ByteArrayInputStream getInputStream() {
+            return new ByteArrayInputStream(reply.body.getBytes(StandardCharsets.UTF_8));
+        }
+        @Override public ByteArrayInputStream getErrorStream() { return getInputStream(); }
+    }
+
+    private static void response(String path, JSONObject body) {
+        responses.add(new Response(path, body.toString()));
+    }
+
+    private static void ip() {
+        response("/api/v2/auth/ip", json("serverId", ID, "observedIpSource", "peer", "observedIp", "127.0.0.1"));
+    }
+
+    private static JSONObject meta() {
+        JSONObject policy = json("authProtocolVersion", 2, "protocolVersion", 1, "requireHttps", true,
+                "allowInsecureTls", false, "qqRequiredForV2", true, "identityVerification", "client-reported",
+                "gameOrigin", ROOT, "identityMode", "required", "qqMode", "required", "channel", "development",
+                "mediaMode", "required", "policyRevision", 1, "mediaLeaseUrl", "/api/v2/media/leases");
+        for (String path : new String[]{"ip", "enter", "refresh", "me"}) policy.put(path + "Url", "/api/v2/auth/" + path);
+        return json("protocolVersion", 1, "supportedProtocolVersions", new JSONArray().put(1),
+                "serverId", ID, "serverTime", "2026-01-01T00:00:00Z", "authV2", policy,
+                "catalog", json("slots", new JSONArray()), "capabilities", new JSONArray(Arrays.asList(
+                        "auth.enter", "auth.refresh", "auth.logout", "me", "auth.enter.v2", "auth.refresh.v2")));
+    }
+
+    private static JSONObject installed() {
+        return json("packageName", "com.rmengine64.dev", "clientVersion", "0.029", "clientVersionCode", 29,
+                "signingCertSha256", repeat('a', 64));
+    }
+
+    private static JSONObject session() {
+        return json("serverId", ID, "sessionId", VERSION, "accessToken", repeat('a', 43), "refreshToken", REFRESH,
+                "user", json("id", ID, "displayName", "Alice", "username", "alice"),
+                "accessExpiresAt", "2026-01-01T01:00:00Z", "refreshExpiresAt", "2026-02-01T00:00:00Z",
+                "tokenType", "Bearer", "authProtocolVersion", 2, "clientReportedIp", "127.0.0.1",
+                "clientIdentity", installed().put("verification", "client-reported"),
+                "qqBinding", json("status", "bound", "qqNumber", "12345", "verificationMethod", "self_declared"),
+                "accountAction", "logged_in", "created", false);
     }
 
     public static void main(String[] args) throws Exception {
@@ -47,12 +144,14 @@ public final class RememberedOnlineLoginTest {
         setControllerField("accountStore", store);
         setControllerField("epoch", EPOCH);
         Rm64OnlineHttp client = new Rm64OnlineHttp(ROOT);
-        json("/api/v1/meta", meta());
+        response("/api/v1/meta", meta());
         client.meta();
 
-        JSONObject original = stored(newSession(session(), PASSWORD));
+        JSONObject original = stored(new Session(session(), "alice", PASSWORD, "12345"));
         check(PASSWORD.equals(original.getString("password")), "manual login records password in private native data");
-        Object saved = read(original);
+        Remembered saved = new Remembered(original);
+        test("guest restore before script subscription", () -> startup(null));
+        test("remembered account restoring during subscription", () -> startup(saved));
         setControllerField("remembered", saved);
         String exposed = Rm64Online.state();
         check("alice".equals(new JSONObject(exposed).getJSONObject("auth").getString("username")),
@@ -61,8 +160,8 @@ public final class RememberedOnlineLoginTest {
 
         test("cold refresh rotates token and preserves remembered password", () -> {
             ip();
-            json(REFRESH_PATH, session().put("refreshToken", ROTATED_REFRESH));
-            Object fresh = recover(saved, client, false, store);
+            response(REFRESH_PATH, session().put("refreshToken", ROTATED_REFRESH));
+            Session fresh = recover(saved, client, false, store);
             JSONObject rotated = stored(fresh);
             check(VERSION.equals(rotated.getString("sessionId")), "refresh keeps session Id");
             check(ROTATED_REFRESH.equals(rotated.getString("refresh")), "new refresh token persisted");
@@ -73,9 +172,9 @@ public final class RememberedOnlineLoginTest {
         test("old saved row continues refresh yet cannot invent missing password", () -> {
             JSONObject old = new JSONObject(original.toString());
             old.remove("password");
-            Object legacy = read(old);
+            Remembered legacy = new Remembered(old);
             ip();
-            json(REFRESH_PATH, session().put("refreshToken", ROTATED_REFRESH));
+            response(REFRESH_PATH, session().put("refreshToken", ROTATED_REFRESH));
             check(!stored(recover(legacy, client, false, store)).has("password"), "old record remains readable");
             refreshError(401, "session_relogin_required");
             fails("session_relogin_required", () -> recover(legacy, client, false, store));
@@ -143,35 +242,46 @@ public final class RememberedOnlineLoginTest {
         System.out.println("PASS_RM64_REMEMBERED_ONLINE_LOGIN " + passed);
     }
 
-    private static Object newSession(JSONObject reply, String password) throws Exception {
-        Constructor<?> constructor = SESSION.getDeclaredConstructor(JSONObject.class, String.class, String.class, String.class);
-        constructor.setAccessible(true);
-        return constructor.newInstance(reply, "alice", password, "12345");
+    private static JSONObject stored(Session session) {
+        return new Remembered(session).record(session.refresh);
     }
 
-    private static JSONObject stored(Object session) throws Exception {
-        Constructor<?> constructor = REMEMBERED.getDeclaredConstructor(SESSION);
-        constructor.setAccessible(true);
-        Method record = REMEMBERED.getDeclaredMethod("record", String.class);
-        record.setAccessible(true);
-        Field refresh = SESSION.getDeclaredField("refresh");
-        refresh.setAccessible(true);
-        return (JSONObject) record.invoke(constructor.newInstance(session), refresh.get(session));
+    private static void startup(Remembered saved) throws Exception {
+        android.app.Activity owner = new android.app.Activity();
+        setControllerField("activity", owner);
+        setControllerField("remembered", saved);
+        String initial = saved == null ? "guest" : "refreshing";
+        setControllerField("phase", initial);
+        Method broadcast = Rm64Online.class.getDeclaredMethod("broadcast");
+        broadcast.setAccessible(true);
+        broadcast.invoke(null);
+        check(CocosHelper.tasks.isEmpty(), "no events queued before listeners exist");
+        JSONObject first = new JSONObject(Rm64Online.state()).getJSONObject("auth");
+        check(initial.equals(first.getString("phase")), "first read captures pre-bind state");
+        check(first.has("username") == (saved != null), "initial account identity");
+
+        String next = saved == null ? "signing-in" : "authenticated";
+        setControllerField("phase", next);
+        setControllerField("epoch", EPOCH + 1);
+        broadcast.invoke(null);
+        CocosHelper.tasks.remove().run();
+        JSONObject event = new JSONObject(JsbBridge.events.remove()).getJSONObject("auth");
+        check(next.equals(event.getString("phase")), "subsequent updates reach the script");
+        broadcast.invoke(null);
+        Rm64Online.detach(owner);
+        CocosHelper.tasks.remove().run();
+        check(JsbBridge.events.isEmpty(), "queued event from detached activity discarded");
+        setControllerField("epoch", EPOCH);
     }
 
-    private static Object read(JSONObject record) throws Exception {
-        Constructor<?> constructor = REMEMBERED.getDeclaredConstructor(JSONObject.class);
-        constructor.setAccessible(true);
-        return constructor.newInstance(new JSONObject(record.toString()));
-    }
-
-    private static Object recover(Object saved, Rm64OnlineHttp client, boolean relogin, Rm64OnlineAccount store) throws Exception {
-        try {
-            return RECOVER.invoke(null, saved, client, ID, installed(), relogin, store, EPOCH, 0L);
-        } catch (InvocationTargetException e) {
-            if (e.getCause() instanceof Exception) throw (Exception) e.getCause();
-            throw e;
-        }
+    private static Session recover(Remembered saved, Rm64OnlineHttp client, boolean relogin, Rm64OnlineAccount store)
+            throws Exception {
+        Method selected = Rm64Online.class.getDeclaredMethod("selected", Rm64OnlineAccount.class, long.class, long.class);
+        selected.setAccessible(true);
+        return Rm64OnlineCredentials.recover(saved, client, ID, installed(), relogin, () -> {
+            try { return (Boolean) selected.invoke(null, store, EPOCH, 0L); }
+            catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }
+        });
     }
 
     private static void setControllerField(String name, Object value) throws Exception {
@@ -193,7 +303,7 @@ public final class RememberedOnlineLoginTest {
 
     private static void enter(JSONObject response) throws Exception {
         ip();
-        json(ENTER_PATH, response);
+        response(ENTER_PATH, response);
     }
 
     private static JSONObject reentered() throws Exception {

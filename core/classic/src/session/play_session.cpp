@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
-#include <string>
 
 namespace rm64::classic {
 namespace {
@@ -19,12 +18,13 @@ bool PlaySession::valid_stamp(ChartTime value) noexcept {
 
 PlaySession::PlaySession(ChartData chart, ChartTime hold_offset_us, RoundRules rules, ChartTime practice_start_us)
     : chart_(std::move(chart)), hold_offset_us_(hold_offset_us),
-      role_(rules.role), quota_(classic_chart_quota(chart_, practice_start_us)), super_time_(rules.super_time, quota_),
+      role_(rules.role), chart_scoring_(prepare_scoring(chart_, practice_start_us)),
+      super_time_(rules.super_time, chart_scoring_.quota),
       scoring_(role_.profile()), items_(rules.items),
       primary_bonus_ms_(role_.profile().primary_bonus_ms()),
       states_(chart_.notes().size(), NoteState::waiting), completed_holds_(chart_.notes().size()),
       tap_hits_(chart_.notes().size()), hidden_fold_prefix_(chart_.notes().size()),
-      gray_notes_(chart_.notes().size()), hold_steps_(chart_.notes().size()) {
+      gray_notes_(chart_.notes().size()) {
     if (!valid_stamp(hold_offset_us)) throw std::invalid_argument("Classic Hold offset outside Stage clock range");
     chart_.visit_gestures([&](ChartTime start, const ChartNote& item) {
         if (start < practice_start_us) {
@@ -32,14 +32,6 @@ PlaySession::PlaySession(ChartData chart, ChartTime hold_offset_us, RoundRules r
             return;
         }
         if (!item.previous) candidates_[item.lane].push_back(item.id);
-        // UP queries the matched root's quarter (0x1B3120), including a Slide
-        // root whose working member is now a Hold tail.
-        if (item.kind == NoteKind::hold || item.chain == ChainPosition::head) {
-            hold_steps_[item.id] = classic_hold_step(chart_, item.time_us);
-            if (item.kind == NoteKind::hold && hold_steps_[item.id] == 0) {
-                throw std::invalid_argument("Classic Hold needs a valid quarter at note " + std::to_string(item.id));
-            }
-        }
     });
 }
 
@@ -211,7 +203,7 @@ void PlaySession::report(NoteId id, JudgementPhase phase, TimingGrade grade, int
     events_.push_back({raw, adjusted});
     // Publish the terminal Hold's disappearance with the result that closes its last subdivision.
     if ((phase == JudgementPhase::hold_segment || phase == JudgementPhase::hold_repair) &&
-        !note(id).next && (static_cast<ChartTime>(raw.segment) + 1) * hold_steps_[id] > note(id).hold_duration_us()) {
+        !note(id).next && (static_cast<ChartTime>(raw.segment) + 1) * chart_scoring_.hold_steps[id] > note(id).hold_duration_us()) {
         completed_holds_[id] = true;
     }
 }
@@ -257,7 +249,7 @@ void PlaySession::update_hold(Touch& touch, ChartTime stage) {
         return;
     }
 
-    const ChartTime elapsed = touch.segment * hold_steps_[working.id];
+    const ChartTime elapsed = touch.segment * chart_scoring_.hold_steps[working.id];
     if (elapsed <= working.hold_duration_us()) {
         // The original adds offset and segment time in f32 before truncating the due time.
         const float start_ms = static_cast<float>(working.time_us / 1000);
@@ -313,7 +305,7 @@ void PlaySession::move(Touch& touch, const ContactEdge& edge) {
         end_hold(touch);
         states_[working.id] = NoteState::slid;
     } else if (working.kind == NoteKind::hold && edge.lane != working.lane &&
-               (touch.segment + 1) * hold_steps_[working.id] < working.hold_duration_us()) {
+               (touch.segment + 1) * chart_scoring_.hold_steps[working.id] < working.hold_duration_us()) {
         const auto repaired = repair_hold(working.id, touch.segment, edge.stamp_us, &touch);
         if (!repaired) {
             report(working.id, JudgementPhase::hold_shift, miss, working.lane, 2, edge.stamp_us, &touch);
@@ -386,7 +378,7 @@ void PlaySession::release(Touch& touch, ChartTime stamp) {
         end_hold(touch);
         return;
     }
-    const auto progress = (touch.segment + 1) * hold_steps_[root.id];
+    const auto progress = (touch.segment + 1) * chart_scoring_.hold_steps[root.id];
     bool interrupted = working.next.has_value() || working.kind == NoteKind::slide;
     if (root.chain == ChainPosition::single &&
         (root.kind == NoteKind::slide || progress < root.hold_duration_us())) {
@@ -447,7 +439,7 @@ void PlaySession::expire(ChartTime stage) {
 
 std::uint32_t PlaySession::hold_units(NoteId id) const noexcept {
     const auto& item = note(id);
-    return item.kind == NoteKind::hold ? static_cast<std::uint32_t>(item.hold_duration_us() / hold_steps_[id]) + 1 : 0;
+    return item.kind == NoteKind::hold ? static_cast<std::uint32_t>(item.hold_duration_us() / chart_scoring_.hold_steps[id]) + 1 : 0;
 }
 
 bool PlaySession::repair_hold(NoteId id, std::uint32_t segment, ChartTime stage, const Touch* touch,

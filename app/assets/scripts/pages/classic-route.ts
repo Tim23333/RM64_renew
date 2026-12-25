@@ -202,6 +202,20 @@ export class ClassicRoute {
 
     get packet(): RoundPacket | undefined { return this.session.current; }
 
+    selectById(id: string): boolean {
+        if (this.page !== 'catalog' || this.online || this.error) return false;
+        const song = this.songs.find(row => Array.from(row.charts.values()).some(chart => chart.id === id));
+        const chart = song && Array.from(song.charts.values()).find(item => item.id === id);
+        if (!song || !chart) return false;
+        if (!this.matchingSongs.includes(song)) this.setFilter('all');
+        const index = this.matchingSongs.indexOf(song);
+        this.setDifficulty(chart.difficulty);
+        this.turnPage(Math.floor(index / CLASSIC_PAGE_SIZE));
+        this.setListScroll(index % CLASSIC_PAGE_SIZE * CLASSIC_ROW_HEIGHT);
+        this.select(chart);
+        return !this.error && this.detail?.id === id;
+    }
+
     select(chart: ClassicChart): void {
         this.execute(() => {
             this.detail = this.port.detail(chart.id);

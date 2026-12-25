@@ -73,7 +73,7 @@ public final class Rm64ConfigurationClasses {
             default:
                 throw new IOException("未知的分类操作");
         }
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(write)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), write)) {
             if (!write) return action.equals("class.list") ? list(db) : members(db, args);
             db.setForeignKeyConstraintsEnabled(true);
             db.beginTransaction();

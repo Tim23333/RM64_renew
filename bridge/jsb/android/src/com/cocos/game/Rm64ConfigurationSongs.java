@@ -78,7 +78,7 @@ public final class Rm64ConfigurationSongs {
         if (!(trash instanceof Boolean)) throw new IOException("请选择歌曲库或回收区");
         int offset = offset(args);
         List<SongRow> matches = new ArrayList<>();
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor rows = db.rawQuery("SELECT " + DISPLAY_FIELDS
                  + ",(SELECT count(*) FROM charts c WHERE c.song_id=s.song_id)" + DISPLAY_FROM
                  + " WHERE s.trashed=?", new String[]{Boolean.TRUE.equals(trash) ? "1" : "0"})) {
@@ -112,7 +112,7 @@ public final class Rm64ConfigurationSongs {
             + " ORDER BY c.position,c.chart_id LIMIT " + CHART_PAGE + " OFFSET ?)"
             + " SELECT s.*,c.chart_id,c.slot,c.format,c.rating,c.source_name,c.selected"
             + " FROM details s LEFT JOIN page c ON 1=1 ORDER BY c.position,c.chart_id";
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(false);
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), false);
              Cursor rows = db.rawQuery(sql, new String[]{id, Integer.toString(offset)})) {
             if (!rows.moveToFirst()) throw songMissing();
             JSONArray charts = new JSONArray();
@@ -132,7 +132,7 @@ public final class Rm64ConfigurationSongs {
     }
 
     private static JSONObject mutate(String action, String id, JSONObject args) throws IOException, JSONException {
-        try (SQLiteDatabase db = Rm64LibrarySchema.open(true)) {
+        try (SQLiteDatabase db = Rm64LibrarySchema.open(Rm64LibraryLocation.root(), true)) {
             db.setForeignKeyConstraintsEnabled(true);
             db.beginTransaction();
             try {

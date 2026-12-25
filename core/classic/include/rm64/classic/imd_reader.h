@@ -26,6 +26,17 @@ struct ImdError {
     std::size_t byte_offset;
 };
 
+// Streaming downloads cannot resolve links until the complete chart is available.
+// Carry only the aggregate counts between blocks. No file or session ownership.
+struct ImdNoteScan {
+    std::uint32_t heads = 0;
+    std::uint32_t tails = 0;
+    bool has_middle = false;
+
+    [[nodiscard]] std::optional<ImdError> update(const std::uint8_t* records, std::size_t size, int keys);
+    [[nodiscard]] bool balanced() const noexcept { return heads == tails && (!has_middle || heads != 0); }
+};
+
 using ImdResult = std::variant<ChartData, ImdError>;
 [[nodiscard]] ImdResult readImd(const std::vector<std::uint8_t>& bytes, ChartSelection selection);
 

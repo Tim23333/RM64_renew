@@ -1,3 +1,4 @@
+import type { AndroidCall } from './android-call';
 import type { OnlineDifficulty } from './online-port';
 
 export type RoundState = 'loading' | 'entry' | 'confirming' | 'ready' | 'starting' | 'playing' | 'pausing' | 'paused' |
@@ -315,9 +316,7 @@ export interface ClassicRoundPort extends RoundPort {
     setStageSettings(settings: ClassicPanelSettings): ClassicPanelSettings;
 }
 
-/** Pass Cocos native.reflection.callStaticMethod from the Android launch route. */
-export function classicRoundPort(call: (owner: string, method: string, signature: string,
-    ...args: (string | number | boolean)[]) => unknown): ClassicRoundPort {
+export function classicRoundPort(call: AndroidCall): ClassicRoundPort {
     const owner = 'com/cocos/game/Rm64ClassicRound';
     const json = <T>(method: string, parameters: string, ...args: (string | number | boolean)[]): T => {
         const response = call(owner, method, `(${parameters})Ljava/lang/String;`, ...args);

@@ -115,10 +115,11 @@ public final class PkRunHost {
             Context context = new Context();
             context.files = new File(args[0]);
             terminal(context);
+            staleOwner(context);
             coldCancel(context);
             unknownMusic(context);
             itemRoom(context);
-            System.out.println("PASS_B25_PK_RUN_HOST 4/4");
+            System.out.println("PASS_B25_PK_RUN_HOST 5/5");
             System.exit(0);
         } catch (Exception failure) {
             failure.printStackTrace();
@@ -141,8 +142,24 @@ public final class PkRunHost {
         run.released();
         Rm64PkRun.recover(online);
         wire.awaitOver();
+        expect(online.reconciled.await(5, java.util.concurrent.TimeUnit.SECONDS), "terminal receipt triggers owner reconciliation");
         expect(wire.results == 1 && wire.sent.equals(java.util.Arrays.asList("ready", "start", "entered",
                 "music-started", "results-with-statistics", "over")), "lost reply resolves by lookup without second write");
+    }
+
+    private static void staleOwner(Context context) throws Exception {
+        Wire wire = new Wire();
+        Rm64Online.PlayAccess online = access(context, wire, USER);
+        Rm64PkRun run = new Rm64PkRun(online, wire.match, wire.wallet);
+        online.active = false;
+        try {
+            run.reserve();
+            throw new AssertionError("stale owner reserved a match");
+        } catch (IOException expected) {
+            expect("owner_changed".equals(expected.getMessage()), "stale owner rejected before writing");
+        }
+        expect(wire.sent.isEmpty() && online.reconciled.getCount() == 1, "stale reservation has no network effects");
+        new Rm64PkRun(access(context, wire, USER), wire.match, wire.wallet); // No stale journal was published.
     }
 
     private static void coldCancel(Context context) throws Exception {
