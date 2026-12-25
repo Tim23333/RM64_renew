@@ -222,3 +222,14 @@ test('同帧切换 4→3→4 后只绘制剩余折线，保留目的轨和未来
     assert.deepEqual(onFour.sprites.map(actor => actor.id), ['joint:4', 'hold-tail:4']);
     assert.deepEqual(center(sprite(onFour, 'joint:4')), [829, 558]);
 });
+
+test('同刻滑键写在长条尾段之后时，尾段仍跟随滑键位置，原始顺序不变', () => {
+    const tail = [7, 1_000_000, 400_000, 2, 3, 2, -1, 2, 0xa2, 8, -1];
+    const head = [8, 1_000_000, 0, 1, 1, 1, 2, 0, 0x61, -1, 7];
+    const notes = Object.freeze([tail, head]);
+    const pose = project(notes, 960_000);
+    assert.equal(center(sprite(pose, 'joint:7'))[1], 558);
+    assert.equal(pose.holds.find(hold => hold.noteId === 7).head.y, 558);
+    assert.equal(notes[0].at(0), 7);
+    assert.ok(sprite(project([tail], 960_000), 'joint:7'));
+});

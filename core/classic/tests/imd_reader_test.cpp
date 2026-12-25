@@ -1,6 +1,7 @@
 #include "rm64/classic/imd_reader.h"
 #include "rm64/classic/judgement.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <iostream>
@@ -61,6 +62,60 @@ void check() {
     expect(mirrored.source_bytes() == bytes && mirrored.notes()[1].param == -1 &&
            mirrored.notes()[1].lane == 2 && mirrored.notes()[1].slide_target() == 1 &&
            mirrored.notes()[1].next == 2 && mirrored.mirrored().notes()[1].lane == 1, "mirrored chain");
+
+    auto legacy = bytes;
+    legacy[first_note + 22] = 0xa3;
+    legacy[first_note + 33] = 0x03;
+    write(legacy, first_note + 33 + 7, 112, 4);
+    const auto composite = std::get<ChartData>(readImd(legacy, selection));
+    expect(composite.notes()[2].flag == 0xa3 && composite.notes()[2].hold_duration_us() == 400000 &&
+           composite.notes()[3].flag == 3 && composite.notes()[3].hold_duration_us() == 112000 &&
+           composite.mirrored().notes()[3].param == 112, "legacy composite Hold duration and flag");
+    write(legacy, first_note + 33 + 7, 0xffffffff, 4);
+    bad(legacy, ImdErrorCode::invalid_hold_duration, first_note + 33 + 7);
+    legacy[first_note + 22] = 0xa0;
+    bad(legacy, ImdErrorCode::unsupported_note_flag, first_note + 22);
+    auto late = bytes;
+    write(late, 0, 12000, 4);
+    const auto one_tempo = std::get<ChartData>(readImd(late, selection));
+    expect(classic_hold_step(one_tempo, 10000000) == 125000 &&
+           classic_hold_step(one_tempo, 10001000) == 0, "last tempo extension is bounded");
+
+    auto interleaved = bytes;
+    std::rotate(interleaved.begin() + first_note + 11, interleaved.end() - 11, interleaved.end());
+    write(interleaved, first_note + 11 + 2, 1300, 4);
+    for (const auto duration : {270, 298, 300, 301, 330}) {
+        write(interleaved, first_note + 7, duration, 4);
+        const auto parsed = std::get<ChartData>(readImd(interleaved, selection));
+        const auto& row = parsed.notes();
+        expect(parsed.source_bytes() == interleaved && row[0].next == 2 && row[2].previous == 0 &&
+               !row[1].previous && !row[1].next && row[2].next == 3 && row[3].previous == 2 &&
+               row[0].param == duration && row[2].source_offset == first_note + 22,
+               "interleaved tap preserves record identity and duration");
+    }
+    write(interleaved, first_note + 7, 331, 4);
+    bad(interleaved, ImdErrorCode::invalid_link, first_note);
+    write(interleaved, first_note + 7, 300, 4);
+    interleaved[first_note + 22 + 6] = 0;
+    bad(interleaved, ImdErrorCode::invalid_link, first_note);
+    auto reversed = bytes;
+    std::swap_ranges(reversed.begin() + first_note + 11, reversed.begin() + first_note + 22,
+                     reversed.begin() + first_note + 22);
+    reversed[first_note] = 0;
+    reversed[first_note + 22] = 0x61;
+    const auto reverse_chart = std::get<ChartData>(readImd(reversed, selection));
+    expect(reverse_chart.notes()[2].next == 1 && reverse_chart.notes()[1].previous == 2 &&
+           reverse_chart.time_order() == chart.time_order(), "same tick head resolves without reordering");
+    auto ambiguous = bytes;
+    ambiguous[first_note + 11] = 0x62;
+    write(ambiguous, first_note + 11 + 2, 1200, 4);
+    write(ambiguous, first_note + 11 + 7, 301, 4);
+    ambiguous[first_note + 22 + 6] = 1;
+    write(ambiguous, first_note + 22 + 2, 1502, 4);
+    ambiguous[first_note + 33] = 0xa2;
+    ambiguous[first_note + 33 + 6] = 1;
+    write(ambiguous, first_note + 33 + 2, 1503, 4);
+    bad(ambiguous, ImdErrorCode::invalid_link, first_note);
 
     bad(bytes, ImdErrorCode::invalid_selection, 0, {7, Difficulty::easy});
     bad(bytes, ImdErrorCode::invalid_selection, 0, {4, static_cast<Difficulty>(5)});

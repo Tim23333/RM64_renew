@@ -60,6 +60,24 @@ const extent = (depth: number, near: number, atLock: number) => near + (atLock -
 const centered = (x: number, y: number, width: number, height: number): PlayRect =>
     ({ x: x - width / 2, y: y - height / 2, width, height });
 
+// An interleaved IMD can store a same-tick tail before its head. Only
+// primary pose calculation depends on predecessor order. Keep the snapshot intact.
+function poseOrder(notes: readonly RoundNote[]): readonly RoundNote[] {
+    if (!notes.some(note => note[9] > note[0])) return notes;
+    const visible = new Map<number, RoundNote>();
+    for (const note of notes) visible.set(note[0], note);
+    const ordered: RoundNote[] = [];
+    for (const note of notes) {
+        if (visible.has(note[9])) continue;
+        let member: RoundNote | undefined = note;
+        while (member) {
+            ordered.push(member);
+            member = visible.get(member[10]);
+        }
+    }
+    return ordered;
+}
+
 /** The snapshot lists notes in original IMD ID order. Project all primary
  * actors first so a connector can consume the same pose used to draw its neighbor. */
 export function projectClassicNotes(notes: readonly RoundNote[], chartUs: number, travelUs: number,
@@ -78,7 +96,7 @@ export function projectClassicNotes(notes: readonly RoundNote[], chartUs: number
         }
     };
 
-    for (const [id, stamp, , kind, , lane, , state, flag, previous, next, completedHold, tapHit, hiddenByFold, grayNote] of notes) {
+    for (const [id, stamp, , kind, , lane, , state, flag, previous, next, completedHold, tapHit, hiddenByFold, grayNote] of poseOrder(notes)) {
         const time = elapsed(stamp);
         let depth = state === 0 ? LOCK : depthAt(time);
         let y = depth;

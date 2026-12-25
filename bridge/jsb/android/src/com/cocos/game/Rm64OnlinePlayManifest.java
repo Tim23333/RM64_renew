@@ -211,7 +211,8 @@ public final class Rm64OnlinePlayManifest {
         private final byte[] head = new byte[32], tail = new byte[12], record = new byte[12], audioFrame = new byte[4];
         private int headUsed, tailUsed, recordUsed, stage, audioUsed;
         private long seen, position, tempoRemaining, notesRemaining, frameOffset = -1;
-        private boolean previousNext;
+        private int heads, tails;
+        private boolean hasMiddle;
         FormatCheck(Asset asset, int keys) {
             this.asset = asset; this.keys = keys;
             video = asset.kind.equals("video") ? new Mp4Envelope(asset.bytes) : null;
@@ -258,16 +259,19 @@ public final class Rm64OnlinePlayManifest {
             } else {
                 int flag = (int) le(record, 0, 2), type = flag & 0x1f, chain = flag & ~0x1f;
                 int lane = record[6] & 255, param = (int) le(record, 7, 4);
-                // Match Classic NoteKind: slide=1 has a signed lane delta; hold=2 has a duration.
+                // Legacy composite Holds store a duration, even with the Slide bit set.
+                if (flag == 0x03 || flag == 0xa3) type = 2;
                 if (type > 2 || (chain != 0 && chain != 0x20 && chain != 0x60 && chain != 0xa0)
                         || (type == 0 && chain != 0) || lane >= keys
                         || (type == 1 && (param < -lane || param >= keys - lane))
                         || (type == 2 && param < 0)) throw bad("invalid_play_imd");
-                boolean hasPrevious = chain == 0x20 || chain == 0xa0;
-                if (hasPrevious != previousNext) throw bad("invalid_play_imd_link");
-                previousNext = chain == 0x20 || chain == 0x60;
+                // The native reader resolves interleaved gestures by lane and time.
+                // File adjacency is not a streaming invariant.
+                if (chain == 0x60) heads++;
+                if (chain == 0xa0) tails++;
+                if (chain == 0x20) hasMiddle = true;
                 if (--notesRemaining == 0) {
-                    if (previousNext) throw bad("invalid_play_imd_link");
+                    if (heads != tails || (hasMiddle && heads == 0)) throw bad("invalid_play_imd_link");
                     stage = 4;
                 }
             }

@@ -20,19 +20,15 @@ float multiplier(std::uint32_t combo) {
 
 std::uint32_t classic_chart_quota(const ChartData& chart, ChartTime practice_start_us) {
     std::uint64_t quota = 0;
-    bool excluded = false;
-    for (const auto& note : chart.notes()) {
-        // IMD links join consecutive source records, so each root decides its whole chain.
-        if (!note.previous) excluded = practice_start_us > 0 && note.time_us < practice_start_us;
-        if (excluded) continue;
-        if (note.kind == NoteKind::slide && note.next) continue;
+    chart.visit_gestures([&](ChartTime start, const ChartNote& note) {
+        if (start < practice_start_us || (note.kind == NoteKind::slide && note.next)) return;
         if (note.kind == NoteKind::hold) {
             const auto step = classic_hold_step(chart, note.time_us);
             if (step == 0) throw std::invalid_argument("Classic Hold quota requires a valid quarter");
             quota += static_cast<std::uint64_t>(note.hold_duration_us() / step);
         }
         ++quota;
-    }
+    });
     if (quota > std::numeric_limits<std::uint32_t>::max()) throw std::invalid_argument("Classic quota overflow");
     return static_cast<std::uint32_t>(quota);
 }

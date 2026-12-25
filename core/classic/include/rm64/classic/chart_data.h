@@ -55,6 +55,16 @@ public:
     [[nodiscard]] const std::vector<ChartNote>& notes() const noexcept { return notes_; }
     // Scheduling uses time order. Link IDs always address the original file order.
     [[nodiscard]] const std::vector<NoteId>& time_order() const noexcept { return time_order_; }
+    // Practice includes or excludes an entire gesture based on its first note.
+    template<class Visitor>
+    void visit_gestures(Visitor visit) const {
+        for (const auto& root : notes_) {
+            if (root.previous) continue;
+            for (auto id = std::optional<NoteId>(root.id); id; id = notes_[*id].next) {
+                visit(root.time_us, notes_[*id]);
+            }
+        }
+    }
     [[nodiscard]] ChartData mirrored() const;
 
 private:

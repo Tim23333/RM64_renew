@@ -403,6 +403,38 @@ void visible_note_window_and_consumption() {
     expect(mask == ((1u << 8) | (1u << 9)), "Miss converted twice flashes both actual skill slots");
 }
 
+void interleaved_gestures() {
+    const auto bytes = imd({{0x62, 1000, 0, 250}, {0x62, 1100, 3, 250}, {0, 1150, 1, 0},
+                            {0xa1, 1250, 0, 1}, {0xa1, 1350, 3, UINT32_MAX}});
+    Session session(bytes, 4, 0, RM64_CLASSIC_ST_OFF, true);
+    session.start();
+    std::array<rm64_classic_note, 5> notes{};
+    std::uint32_t count = 0;
+    ok(rm64_classic_read_notes(session.handle, 0, notes.data(), 5, &count), "interleaved links");
+    expect(count == 5 && notes[0].next == 3 && notes[3].previous == 0 && notes[1].next == 4 &&
+           notes[4].previous == 1 && notes[2].next == UINT32_MAX && notes[2].previous == UINT32_MAX,
+           "each hold owns its own turn");
+    ok(rm64_classic_seek(session.handle, session.context(), 0, 1100000), "practice between heads");
+    ok(rm64_classic_read_notes(session.handle, 0, notes.data(), 5, &count), "interleaved practice");
+    expect(session.snapshot().stats.quota == 5 && notes[0].state == RM64_CLASSIC_FINISHED &&
+           notes[3].state == RM64_CLASSIC_FINISHED && notes[1].state == RM64_CLASSIC_WAITING &&
+           notes[2].state == RM64_CLASSIC_WAITING && notes[4].state == RM64_CLASSIC_WAITING,
+           "practice keeps exactly the second gesture and tap");
+}
+
+void hold_at_final_tempo() {
+    auto bytes = imd({{2, 1000, 0, 500}, {2, 1100, 1, 250}});
+    write(bytes, 20, 1000, 4);
+    write(bytes, 24, UINT64_C(0x404e000000000000), 8); // 60 BPM, 250 ms subdivision
+    Session session(bytes);
+    session.start();
+    expect(session.snapshot().stats.quota == 5, "last declared tempo determines both Holds");
+    session.inputs({{1000000, 0, 0, RM64_CLASSIC_DOWN}});
+    session.advance(1000000);
+    session.advance(1260000);
+    expect(session.snapshot().stats.grades[0] == 2, "last row supplies playable Hold ticks");
+}
+
 void hold_before_first_tempo() {
     auto bytes = imd({{0, 355, 0, 0}, {2, 355, 3, 500}});
     write(bytes, 8, 356, 4);
@@ -1787,6 +1819,8 @@ int main() {
         frozen_role_contributions();
         pause_clears_contacts();
     pause_regrips_holds();
+    interleaved_gestures();
+    hold_at_final_tempo();
     hold_before_first_tempo();
     visible_note_window_and_consumption();
         tap_hit_visibility_and_same_stamp_input();

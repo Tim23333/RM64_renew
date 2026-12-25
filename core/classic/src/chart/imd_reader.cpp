@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <numeric>
 
 namespace rm64::classic {
@@ -36,6 +37,69 @@ double tempo_bpm(const std::vector<std::uint8_t>& bytes, std::size_t position) {
 std::int32_t signed_param(const std::vector<std::uint8_t>& bytes, std::size_t position) {
     const auto bits = little_endian(bytes, position, 4);
     return static_cast<std::int32_t>(static_cast<std::int64_t>(bits) - static_cast<std::int64_t>((bits >> 31) << 32));
+}
+
+// Most IMDs store each gesture contiguously. Keep those links even when the
+// author's timing differs from the literal end of a Hold.
+std::optional<std::size_t> link_in_file_order(std::vector<ChartNote>& notes) {
+    std::optional<NoteId> pending;
+    for (auto& note : notes) {
+        const bool continuation = note.chain == ChainPosition::middle || note.chain == ChainPosition::tail;
+        if (continuation != pending.has_value()) {
+            return pending ? notes[*pending].source_offset : note.source_offset;
+        }
+        if (pending) {
+            notes[*pending].next = note.id;
+            note.previous = pending;
+            pending.reset();
+        }
+        if (note.chain == ChainPosition::head || note.chain == ChainPosition::middle) pending = note.id;
+    }
+    if (pending) return notes[*pending].source_offset;
+    return std::nullopt;
+}
+
+// Interleaved files can put another gesture or a tap between two members.
+// Only reached members expose an endpoint, so a cycle cannot be formed.
+bool link_interleaved(std::vector<ChartNote>& notes, const std::vector<NoteId>& order) {
+    constexpr ChartTime hold_slack_us = 30000;
+    using Endpoint = std::pair<int, ChartTime>;
+    std::map<Endpoint, NoteId> open;
+    auto add = [&](const ChartNote& note) {
+        const int lane = note.kind == NoteKind::slide ? note.slide_target() : note.lane;
+        return open.emplace(Endpoint{lane, note.time_us + note.hold_duration_us()}, note.id).second;
+    };
+    for (std::size_t first = 0; first < order.size();) {
+        // Same-tick tails may be written before their Slide heads.
+        auto end = first;
+        while (end < order.size() && notes[order[end]].time_us == notes[order[first]].time_us) {
+            auto& note = notes[order[end++]];
+            note.previous.reset();
+            note.next.reset();
+            if (note.chain == ChainPosition::head && !add(note)) return false;
+        }
+        for (auto i = first; i < end; ++i) {
+            auto& note = notes[order[i]];
+            if (note.chain == ChainPosition::single || note.chain == ChainPosition::head) continue;
+            auto match = open.find({note.lane, note.time_us});
+            if (match == open.end()) {
+                // Legacy Hold durations can differ from the authored turn by up to 30 ms.
+                const auto limit = open.upper_bound({note.lane, note.time_us + hold_slack_us});
+                for (auto it = open.lower_bound({note.lane, note.time_us - hold_slack_us}); it != limit; ++it) {
+                    if (notes[it->second].kind != NoteKind::hold) continue;
+                    if (match != open.end()) return false;
+                    match = it;
+                }
+                if (match == open.end()) return false;
+            }
+            note.previous = match->second;
+            notes[match->second].next = note.id;
+            open.erase(match);
+            if (note.chain == ChainPosition::middle && !add(note)) return false;
+        }
+        first = end;
+    }
+    return open.empty();
 }
 
 } // namespace
@@ -80,34 +144,30 @@ public:
         notes.reserve(static_cast<std::size_t>(count));
         for (NoteId id = 0; id < count; ++id) {
             const auto offset = marker + note_header_bytes + static_cast<std::size_t>(id) * note_bytes;
-            auto note = decode_note(bytes, id, offset, selection.keys, count);
+            auto note = decode_note(bytes, id, offset, selection.keys);
             if (const auto* error = std::get_if<ImdError>(&note)) {
                 return *error;
             }
             notes.push_back(std::get<ChartNote>(note));
         }
-        for (const auto& note : notes) {
-            if (note.next && notes[*note.next].previous != note.id) {
-                return ImdError{ImdErrorCode::invalid_link, note.source_offset};
-            }
-            if (note.previous && notes[*note.previous].next != note.id) {
-                return ImdError{ImdErrorCode::invalid_link, note.source_offset};
-            }
-        }
-
         std::vector<NoteId> order(notes.size());
         std::iota(order.begin(), order.end(), NoteId{0});
         std::stable_sort(order.begin(), order.end(), [&notes](NoteId left, NoteId right) {
             return notes[left].time_us < notes[right].time_us;
         });
+        if (auto error = link_in_file_order(notes); error && !link_interleaved(notes, order)) {
+            return ImdError{ImdErrorCode::invalid_link, *error};
+        }
         return ChartData(selection, time_us(bytes, 0), bytes, std::move(tempos), std::move(notes), std::move(order));
     }
 
 private:
     static std::variant<ChartNote, ImdError> decode_note(const std::vector<std::uint8_t>& bytes, NoteId id,
-                                                       std::size_t offset, int keys, std::uint64_t count) {
+                                                       std::size_t offset, int keys) {
         const auto flag = static_cast<std::uint16_t>(little_endian(bytes, offset, 2));
-        const auto type = flag & 0x1f;
+        // The legacy quota and Hold paths test bit 1 before bit 0. Preserve
+        // the original composite flag in the ABI, but interpret its duration.
+        const auto type = (flag == 0x03 || flag == 0xa3) ? 2 : flag & 0x1f;
         ChainPosition chain;
         switch (flag & ~0x1f) {
         case 0: chain = ChainPosition::single; break;
@@ -132,17 +192,7 @@ private:
             return ImdError{ImdErrorCode::invalid_slide_target, offset + 7};
         }
 
-        std::optional<NoteId> previous;
-        std::optional<NoteId> next;
-        if (chain == ChainPosition::middle || chain == ChainPosition::tail) {
-            if (id == 0) return ImdError{ImdErrorCode::invalid_link, offset};
-            previous = id - 1;
-        }
-        if (chain == ChainPosition::head || chain == ChainPosition::middle) {
-            if (static_cast<std::uint64_t>(id) + 1 == count) return ImdError{ImdErrorCode::invalid_link, offset};
-            next = id + 1;
-        }
-        return ChartNote{id, offset, flag, kind, chain, time_us(bytes, offset + 2), lane, param, previous, next};
+        return ChartNote{id, offset, flag, kind, chain, time_us(bytes, offset + 2), lane, param, {}, {}};
     }
 };
 

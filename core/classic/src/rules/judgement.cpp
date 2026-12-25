@@ -24,7 +24,15 @@ ChartTime classic_hold_step(const ChartData& chart, ChartTime note_us) noexcept 
     // 0x25FB88 scans file order and uses the row before the first strictly later one.
     const auto next = std::find_if(tempos.begin(), tempos.end(),
         [note_us](const TempoPoint& point) { return point.time_us > note_us; });
-    if (next == tempos.end()) return 0;
+    // Some charts omit a closing tempo marker. Extend only a chronological
+    // table, within the 10 s action horizon accepted by the legacy catalog.
+    if (next == tempos.end()) {
+        constexpr ChartTime max_gap_us = 10000000;
+        if (tempos.empty() || note_us > chart.duration_us() || note_us - tempos.back().time_us > max_gap_us ||
+            !std::is_sorted(tempos.begin(), tempos.end(), [](const auto& a, const auto& b) {
+                return a.time_us < b.time_us;
+            })) return 0;
+    }
     // Some authored charts start a Hold just before their first tempo marker.
     // Extend the declared opening tempo back to those notes, without changing their time.
     const auto active = next == tempos.begin() ? next : next - 1;

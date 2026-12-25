@@ -26,13 +26,10 @@ PlaySession::PlaySession(ChartData chart, ChartTime hold_offset_us, RoundRules r
       tap_hits_(chart_.notes().size()), hidden_fold_prefix_(chart_.notes().size()),
       gray_notes_(chart_.notes().size()), hold_steps_(chart_.notes().size()) {
     if (!valid_stamp(hold_offset_us)) throw std::invalid_argument("Classic Hold offset outside Stage clock range");
-    bool excluded = false;
-    for (const auto& item : chart_.notes()) {
-        // Source records keep each linked Hold/Slide chain contiguous.
-        if (!item.previous) excluded = practice_start_us > 0 && item.time_us < practice_start_us;
-        if (excluded) {
+    chart_.visit_gestures([&](ChartTime start, const ChartNote& item) {
+        if (start < practice_start_us) {
             states_[item.id] = NoteState::finished;
-            continue;
+            return;
         }
         if (!item.previous) candidates_[item.lane].push_back(item.id);
         // UP queries the matched root's quarter (0x1B3120), including a Slide
@@ -43,7 +40,7 @@ PlaySession::PlaySession(ChartData chart, ChartTime hold_offset_us, RoundRules r
                 throw std::invalid_argument("Classic Hold needs a valid quarter at note " + std::to_string(item.id));
             }
         }
-    }
+    });
 }
 
 std::optional<ActiveContact> PlaySession::contact(ContactId id) const {
